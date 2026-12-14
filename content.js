@@ -1,6 +1,8 @@
 /* =========================================================
    ALL TEXT + PHOTOS LIVE HERE. Edit freely.
-   Telugu line with English on tap:  [[telugu text|english text]]
+   Telugu line, English on tap:   [[telugu text|english text]]
+   Her exact message (bubble):    {{her message}}
+   Santa's reply (bubble):        {{me:reply}}
    ========================================================= */
 
 const CONFIG = {
@@ -32,11 +34,18 @@ const PHOTOS = {
 
 /* ---------- HOME PAGE ---------- */
 const HOME = {
-  heroLine: "[[Nuvvu evariki gurthu levu anukunnava? Okaru gurthupettukunnaru.|Did you think nobody remembers you? Someone did.]]",
+  // typed out like a message on the opening screen (#1)
+  heroQuote: "I didn’t know ki jo uss din baath kiya tha usse thum yaad bhi rakhoge mujhe",
+  heroLine: "[[Gurthu pettukunnanu. Prathi maata.|I did remember. Every word.]]",
   intro: `
     <p>[[Nijam cheppalante, ee website oka chinna thank you.|Honestly, this website is a small thank you.]]</p>
-    <p>[[Convocation roju manam matladindi konchem sepe. Kaani adi naaku gurthundi poyindi.|We only talked for a little while on convocation day. But it stayed with me.]]</p>
-    <p>You once asked, <em>"2 saal kaha the? Pehle milte toh mazaa aata."</em> This is my answer: slowly, one door a day.</p>
+    <p>That first message? You replied:</p>
+    {{Hi toh boltha yaar}}
+    {{Darr gayi ki kisse mssg aagaya}}
+    <p>[[Bhayapadaku. Ee saari, nenu ninnu bhayapettanu, aalochimpajestanu anthe.|Don't worry. This time I won't scare you, I'll just make you think.]] 😄</p>
+    <p>And then you asked the question I haven't stopped thinking about:</p>
+    {{Par 2 saal kaha gaye the yaar thum pehle milthe toh mazaa aajaatha}}
+    <p>[[Aa prashnaki samadhanam okka maatalo cheppalenu. Anduke edu thalupulu.|I can't answer that question in one line. That's why there are seven doors.]]</p>
     <p>[[Rojuki oka thalupu terustundi. Tondarapadaku. Prathi okkati nee kosame.|One door opens every day. Don't rush. Every single one is only for you.]]</p>
     <p>[[Chadivaka, roju antha konchem aalochinchu.|After you read it, carry it with you through the day.]]</p>
     <p class="sign">— Your Secret Santa 🎅</p>`,
@@ -57,21 +66,23 @@ const DAYS = [
     title: "Santa's Notebook",
     te: "[[Nenu gamaninchina vishayalu|Things I noticed]]",
     letter: `
-      <p>You said, <em>"23 ki hoon, not one crush, not one relationship."</em> As if nobody ever looked properly.</p>
+      <p>One line of yours stayed with me longer than the rest:</p>
+      {{23 ki hoon not one crush not one relationship}}
+      <p>You wrote it like it was proof that nobody ever looked properly.</p>
       <p>[[Gamaninchaaru. Nuvvu chudaledu anthe.|Someone did notice. You just didn't see it.]]</p>
-      <p>[[Ee cards scratch cheyyi. Chinna vishayalu, kaani prathi okkati dachukunnanu.|Scratch these cards. They're small things, but I kept every one of them.]]</p>`,
+      <p>[[Ee cards scratch cheyyi. Prathi card lo nee maate, daaniki naa samadhanam.|Scratch these cards. Each one holds your own words, and my answer to them.]]</p>`,
     cards: [
-      "[[Bindaas ga matladatav. Kaani lopala chaala soft.|You talk without any fear. But inside, you're really soft.]]",
-      "Einstein hair. Einstein birthday (Pi Day!). Maths department. [[Idi coincidence kaadu, idi design.|This isn't coincidence. It's design.]]",
-      "\"Pardon my Hindi.\" Honestly? [[Nee Hindi perfect Hindi kanna baagundi.|Your Hindi is better than perfect Hindi.]]",
-      "[[Nuvvu bhayapadavu. Konchem ekkuva aalochistav anthe. Adi balaheenatha kaadu, adi care.|You're not afraid. You just think a little extra. That's not weakness. That's care.]]",
-      "One message put you in shock for 2 minutes. [[Ante, ninnu evaru sarigga pogadaledu. Ippatinundi nenu chepta.|That means nobody praised you properly. From now on, I will.]]",
-      "ChatGPT said <em>\"mehnat ka phal: Prerana.\"</em> [[Adi kooda oppukundi.|Even it agrees.]] 😄",
+      `{{Mere Baal Einstein ki thara dikhthe hain}}{{me:Einstein's hair was never neat either. [[Gnanam ekkuva unnappudu, juttu maata vinadu.|When there's too much brilliance inside, the hair stops listening.]]}}`,
+      `{{Pardon my Hindi typing Abhi aadath nahi lagi Hindi main type karna}}{{me:[[Kshamincha valasindi emi ledu.|There's nothing to forgive.]] Your "thak" and "hotha" made me smile more than perfect Hindi ever could.}}`,
+      `{{Toh main shock main thi 2 min}}{{me:Two minutes of shock over one honest message means nobody told you nice things often enough. [[Ippatinundi nenu chepta.|From now on, I will.]]}}`,
+      `{{Bindaas baath karthi hoon par insaan hoon}}{{me:[[Bindaas ga matladatav, kaani lopala chaala soft.|You talk without fear, but inside you're really soft.]] Both are true. Both are you.}}`,
+      `{{Main kisise nahi darthi thoda overthink karlethi hoon}}{{me:[[Adi balaheenatha kaadu, adi care.|That's not weakness. That's care.]] People who overthink are usually the ones who care the most.}}`,
+      `{{Mehnath ka phal kya patha Kaisa hotha hain}}{{me:ChatGPT already answered that one: <em>mehnat ka phal = Prerana</em>. [[Nenu kooda oppukuntanu.|I agree with it.]] 😄}}`,
     ],
     after: `
       <p>[[Chinna chinna vishayalu gurthupettukovadam naa alavatu.|Remembering small things is a habit of mine.]]</p>
       <p>[[Kaani nee vishayam lo, adi chaala easy ga jarigindi.|But with you, it happened without any effort.]]</p>
-      <p>Most people wait to be noticed by everyone. [[Okkaru sarigga chuste chaalu.|One person seeing you properly is enough.]]</p>`,
+      <p>You don't need the whole world to notice you. [[Okkaru sarigga chuste chaalu.|One person seeing you properly is enough.]]</p>`,
     clue: "Santa was on the same campus as you for two whole years and never once said hi.",
     question: "What's one thing about you that people never notice, but you wish they did?",
     teaser: "[[Repu: nuvvu eppudu odipovu ani annav kada. Chuddam.|Tomorrow: you said you never lose, right? Let's see.]]",
@@ -81,12 +92,18 @@ const DAYS = [
     title: "Baazigar",
     te: "[[Nuvvu odipovu kada?|You never lose, right?]]",
     letter: `
-      <p><em>"Main kabhi nahi haarti, sir."</em> You said that like a challenge.</p>
+      <p>You threw down a challenge once:</p>
+      {{Aur main kabhi nahi haarthi sir}}
       <p>[[Sare. Ikkada Santa score undi. Daanni kottu.|Fine. Santa's score is right here. Beat it.]]</p>
-      <p>Tap the stars before they disappear. You've got 20 seconds.</p>`,
+      <p>Tap the stars before they vanish. And since you set the rules yourself:</p>
+      {{Correct answer 50 points}}
+      <p>[[Prathi star ki 50 points. 20 seconds.|50 points for every star. 20 seconds.]]</p>`,
+    startQuote: "Dekhthe hain kaun haar maanega",
     after: `
-      <p>[[Mundu padinaa, malli lechav. Adhe nuvvu.|Even if you fell first, you got back up. That's you.]]</p>
-      <p><em>"Haarkar jeetne wale ko Baazigar kehte hain."</em> You said it, and you just lived it.</p>
+      <p>You said this before the game even started:</p>
+      {{Haarne se darr nahi lagtha sahab}}
+      {{Haarkar jithne vaale ko baazigar kehthe hain}}
+      <p>You said it, and then you lived it. [[Mundu padinaa, malli lechav. Adhe nuvvu.|Even if you fell first, you got back up. That's you.]]</p>
       <p>Life will throw harder rounds than this one. [[Prathi round lo, nenu nee side untanu.|In every round, I'll be on your side.]]</p>`,
     clue: "Santa lives in a city where the sea wakes up before everyone else.",
     question: "What's one fight you're quietly winning right now that nobody knows about?",
@@ -97,7 +114,7 @@ const DAYS = [
     title: "Addam",
     te: "[[Addam abaddham cheppadu|The mirror doesn't lie]]",
     letter: `
-      <p>People hand us labels, and we carry them around like they're ours.</p>
+      <p>People hand us labels, and we carry them around like they're ours. You carry them with a smile, but you carry them.</p>
       <p>[[Ee addam meeda unna padalu, avi nuvvu kaadu.|The words on this mirror aren't you.]]</p>
       <p>[[Okkokkati tap cheyyi. Kinda nijam undi.|Tap each one. The truth is underneath.]]</p>`,
     labels: [
@@ -110,8 +127,14 @@ const DAYS = [
     ],
     mirrorTruth: "[[Nuvvu unnattu gaane chaalu.|You're enough, exactly as you are.]]",
     after: `
-      <p>Planning to be a baddie by March? Go for it, as long as it's for <em>you</em>. [[Evari kosamo maaradaniki kaadu.|Not to change for anyone else.]]</p>
-      <p>Being comfortable in your own skin and happy at the same time is something most people spend years looking for. You already have it.</p>
+      <p>About those cheeks, you already settled it yourself:</p>
+      {{Mera by default gaal hain}}
+      {{Jab se paida hui}}
+      {{me:Default settings are the best ones. [[Vaatini maarchaku.|Don't change them.]] 🧸}}
+      <p>And the other promise you made:</p>
+      {{Next march thak baddie ban jaungi dekh nah}}
+      <p>Go for it, as long as it's for <em>you</em>. [[Evari kosamo maaradaniki kaadu.|Not to change for anyone else.]]</p>
+      <p>Being comfortable in your own skin and happy at the same time is something most people spend years looking for. You already have it, today, before March.</p>
       <p>[[Comfortable ga, santoshamga unna nuvvu. Adhe asalaina glow.|You, comfortable and happy. That's the real glow.]] ✨</p>`,
     clue: "Santa wakes up at 4 AM just to watch the sun rise over the sea.",
     question: "What's one thing you love about yourself but never say out loud?",
@@ -122,20 +145,22 @@ const DAYS = [
     title: "Lagaam",
     te: "[[Aalochanalu naaku ivvu|Give me the reins]]",
     letter: `
-      <p>You said, <em>"Thoda overthink kar leti hoon, par darti nahi hoon."</em> I believe you.</p>
-      <p>[[Kaani bharam okkarave mosukovaali ani ledu.|But nobody said you have to carry the weight alone.]]</p>
+      {{Main nah kisise nahi darthi thoda overthink karlethi hoon par darthi nahi hoon}}
+      {{So chill}}
+      <p>I believe you. [[Kaani bharam okkarave mosukovaali ani ledu.|But nobody said you have to carry the weight alone.]]</p>
       <p>Write down whatever keeps running in your head. Each thought becomes a lantern. Then let it go, slowly.</p>`,
     suggestions: [
-      "What if people misunderstand me?",
-      "What if I lose people I care about?",
-      "Am I enough?",
+      "And misunderstandings ke wje se mujhe dosthon ko nahi Khoni hain",
+      "What if I'm not enough?",
       "What if the right person never comes?",
+      "Bohoth kuch chal raha hain",
     ],
     after: `
       <p>[[Lagaam ivvamani adiganu. Nuvvu icchav. Thank you.|I asked for the reins. You handed them over. Thank you.]]</p>
-      <p>About that fear of losing friends over a misunderstanding, here's my side of it:</p>
-      <p>[[Nuvvu ghost ayina, nenu kopam padanu. Wait chestanu.|Even if you go ghost, I won't be angry. I'll wait.]]</p>
-      <p>Tantrik ban ke dhoond lunga, remember? 👻</p>`,
+      <p>You also told me this, almost like an apology in advance:</p>
+      {{Agar by mistake like jaan boochke nahi by mistake ghost hogaya toh please don’t feel bad}}
+      {{me:[[Nuvvu ghost ayina, nenu kopam padanu. Wait chestanu.|Even if you go ghost, I won't be angry. I'll wait.]] Tantrik ban ke dhoond lunga, remember? 👻}}
+      <p>A friendship that breaks over one late reply was never a friendship. [[Idi alaa kaadu.|This one isn't like that.]]</p>`,
     clue: "Santa's home is right on the Telangana border. That's why Telugu feels a little like home.",
     question: "Which thought, if it disappeared tomorrow, would make you feel the lightest?",
     teaser: "[[Repu: oka Sanivaram. Nuvve plan cheyyi.|Tomorrow: one Saturday. You plan it.]]",
@@ -145,8 +170,10 @@ const DAYS = [
     title: "Oka Sanivaram",
     te: "[[Pune lo oka Sanivaram|One Saturday in Pune]]",
     letter: `
-      <p>You said everyone around you has their own plans. So Saturdays mean sleep, series and good food. Nothing wrong with that.</p>
-      <p>[[Kaani okka Saturday, nee kosame, evaraina plan cheste?|But what if someone planned one Saturday just for you?]]</p>
+      <p>This is how you described your weekends:</p>
+      {{Ya toh Saturday poora din sothi hoon ya kuch series dekh lethi hoon masth khaana order karke}}
+      {{Gaadi hotha toh nikal jaathi}}
+      <p>Nothing wrong with rest. [[Kaani okka Saturday, nee kosame, evaraina plan cheste? Gaadi avasaram ledu.|But what if someone planned one Saturday just for you? No vehicle needed.]]</p>
       <p>Pick what you'd love. I'm taking notes. 📝</p>`,
     plan: [
       { slot: "Morning", opts: ["🌅 Sunrise walk", "😴 Sleep till 12, no judgement", "☕ Slow chai somewhere quiet"] },
@@ -154,11 +181,15 @@ const DAYS = [
       { slot: "Afternoon", opts: ["📚 Bookstore wandering", "🎬 A movie, Telugu with subtitles", "🚲 Explore the city, phone in pocket"] },
       { slot: "Evening", opts: ["🌇 Hilltop sunset", "🎄 Christmas lights walk", "🗣️ Tea and talk till late"] },
     ],
+    ticketValid: "Mera kya hain weekend pe free hee hoon",   // printed on the ticket
+    ticketPunch: "Thu hee aaja pune",                       // the ticket's punch line
     after: `
-      <p>[[Ee ticket ki expiry ledu.|This ticket has no expiry date.]]</p>
-      <p>Screenshot it and keep it. One day someone will show up in Pune and say, <em>"Ticket please."</em> 🎟️</p>
+      <p>You said it first, remember?</p>
+      {{Thu hee aaja pune}}
+      {{me:[[Ticket ready. Nenu vasthunna.|Ticket's ready. I'm coming.]] 🎟️}}
+      <p>[[Ee ticket ki expiry ledu.|This ticket has no expiry date.]] Screenshot it and keep it. One day someone will show up in Pune and say, <em>"Ticket please."</em></p>
       <p>[[Ontari Saturdays ki chinna break.|A small break from lonely Saturdays.]]</p>`,
-    clue: "Santa understands Telugu from movies… but still couldn't decode \"manchi baludu\".",
+    clue: "Santa understands Telugu from movies… but still couldn't decode \"manchi baludu\" back then.",
     question: "If someone planned a whole Saturday just for you, which single moment would make you smile the most?",
     teaser: "[[Repu: konni vishayalu time teesukuntayi. Kaani sariga fit avutayi.|Tomorrow: some things take time. But they fit perfectly.]]",
   },
@@ -167,21 +198,25 @@ const DAYS = [
     title: "Samayam",
     te: "[[Samayam, vidhi|Time and destiny]]",
     letter: `
-      <p>You said, <em>"Time and destiny bina bulaye bhi aa jaate hain."</em></p>
+      <p>You said something I keep coming back to:</p>
+      {{Time and destiny hain nah bina bulaye bhi aa jathe hain}}
       <p>[[Nenu kooda nammutanu. Kaani konchem help chesthe tappu ledu.|I believe it too. But a little help never hurts.]]</p>
       <p>Put the pieces back together. Tap one tile, then another, to swap them.</p>`,
+    puzzleQuote: "Time lagega par woh bhi ho jayega",
     timeline: [
       "Two years: same campus, different paths.",
       "One convocation: a few minutes, one real conversation.",
-      "Three weeks: wondering whether to text.",
+      "{{Par ye mssg theen hafthe ke baad bheja}}",
       "One message: two minutes of shock 😄",
       "And now: you, reading this on Christmas Eve.",
     ],
     after: `
       <p>[[Rendu samvatsaralu ekkada unnav ani adigav.|You asked where I was for two years.]]</p>
-      <p>[[Ekkadiki vellaledu. Konchem late ga vachanu, anthe.|I wasn't anywhere else. I just came a little late.]]</p>
-      <p><em>Der se aaye, par durust aaye.</em></p>`,
-    clue: "Santa is the one who texts first. Every single time. (The game began on 14 Dec.)",
+      <p>[[Ekkadiki vellaledu. Konchem late ga vachanu, anthe.|I wasn't anywhere else. I just came a little late.]] <em>Der se aaye, par durust aaye.</em></p>
+      <p>And this was your challenge on the very first day:</p>
+      {{Dekhthe hain aaj ke baad tu mssg karega ki nahi}}
+      {{me:Kiya. Karta rahunga. [[Prathi saari modati message naade.|The first message will always be mine.]]}}`,
+    clue: "Santa is the one who texts first. Every single time.",
     question: "Do you really believe the right people come at the right time?",
     teaser: "[[Repu Christmas. Repu nenu evaro telustundi.|Tomorrow is Christmas. Tomorrow you'll know who I am.]]",
   },
@@ -192,24 +227,35 @@ const DAYS = [
     letter: `
       <p>[[Ee roju thalupu venakaala, nenu unnanu.|Behind today's door, it's me.]]</p>
       <p>Tap the gift.</p>`,
+    nameQuote: "Chetan manchi baludu",   // shown under the name
     reveal: `
       <p>Prerana,</p>
       <p>Convocation lasted a few minutes. Somehow those minutes stayed with me. I'm not good at formalities, as you know by now. I just say what I feel.</p>
       <p>[[Evariki gurthu levu anukunnav. Nenu gurthupettukunnanu.|You thought nobody remembered you. I did.]]</p>
       <p>[[Nuvvu odipovu.|You don't lose.]] [[Nuvvu unnattu gaane chaalu.|You're enough as you are.]] [[Nuvvu ontari kaadu.|You're not alone.]]</p>
-      <p>And you were right about one thing: <em>"Pehle milte toh mazaa aata."</em> We can't get those two years back. [[Kaani munduku unna samvatsaralu manave.|But the years ahead are still ours.]]</p>`,
-    answersIntro: "[[Ee vaaram nuvvu raasina answers. Avi nee phone lone unnayi, nenu chadavalenu.|The answers you wrote this week. They stay on your phone. I can't read them.]]<br><br>[[Avi naaku message lo kaadu, edurugaa cheppu.|Tell me these face to face, not over a message.]]",
+      <p>You were right about one thing: <em>"pehle milte toh mazaa aata."</em> We can't get those two years back. [[Kaani munduku unna samvatsaralu manave.|But the years ahead are still ours.]]</p>
+      <p>You once told me:</p>
+      {{Bade ache baath kar lethe ho tum}}
+      {{me:[[Maatalu sulabham. Kalisi nadavadam asalu pani.|Talking is easy. Walking along together is the real thing.]]}}`,
+    answersIntro: `
+      {{Mujhe kisike baare main janana hain toh main usse se hee poochthi hoon}}
+      <p>Then here's the deal. These are the answers you wrote this week. They stay on your phone. I can't read them.</p>
+      <p>[[Avi naaku message lo kaadu, edurugaa cheppu.|Tell me these face to face, not over a message.]]</p>`,
     emptyPhoto: "[[Mana first photo. Inka teeyaledu.|Our first photo. Not taken yet.]]",
-    emptyPhotoSub: "Pune? Your call. 📸",
+    emptyQuote: "But sometimes meeting is important",
+    emptyPhotoSub: "Your words. Pune? Your call. 📸",
     pactTitle: "[[Sneham Oppandam|The Friendship Pact]]",
     pact: [
       "Ghost mode is allowed. No hard feelings. Just \"busy hoon\" is enough.",
       "Misunderstanding? Ask directly first. No overthinking alone.",
-      "Santa texts first. Always. (The bet is still on though 😉)",
+      "Santa texts first. Always.",
       "Telugu classes on weekends. Fee: one raj kachori.",
       "The Saturday ticket stays valid. No expiry.",
       "[[Ee sneham lo formalities levu.|There are no formalities in this friendship.]]",
     ],
+    pactQuote: "Har kisike bass ki baath nahi hain mujhe jhelna",
+    pactButton: "Jhel lunga 🤜",
+    pactReply: "Jhel lo",
     sealed: "[[Deal pakka. Merry Christmas, Prerana.|Deal sealed. Merry Christmas, Prerana.]] 🤜🤛",
     closing: "[[Santoshamga undu. Nenu unnanu.|Stay happy. I'm here.]]",
   },

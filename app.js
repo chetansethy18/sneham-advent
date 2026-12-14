@@ -2,9 +2,13 @@
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 // [[telugu|english]] -> tappable span
+// {{her exact message}} -> her chat bubble   |   {{me:reply}} -> Santa's reply bubble
 const tx = (s = "") =>
-  String(s).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, te, en) =>
-    `<span class="te" role="button" tabindex="0" data-te="${esc(te)}" data-en="${esc(en)}">${te}</span>`);
+  String(s)
+    .replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, te, en) =>
+      `<span class="te" role="button" tabindex="0" data-te="${esc(te)}" data-en="${esc(en)}">${te}</span>`)
+    .replace(/\{\{me:([\s\S]+?)\}\}/g, (_, t) => `<span class="bubble me"><span class="txt">${t}</span><span class="meta">Santa ✓✓</span></span>`)
+    .replace(/\{\{([\s\S]+?)\}\}/g, (_, t) => `<span class="bubble her"><span class="txt">${t}</span><span class="meta">— you, 12 Dec</span></span>`);
 
 const params = new URLSearchParams(location.search);
 const PREVIEW = params.get("preview") === CONFIG.previewKey;
@@ -43,7 +47,14 @@ document.addEventListener("keydown", (e) => {
 
 /* ================= home ================= */
 function renderHome() {
-  $("#heroLine").innerHTML = tx(HOME.heroLine);
+  $("#heroLine").innerHTML = `<span class="bubble her" id="heroBubble"><span class="txt"></span><span class="meta">— you, 12 Dec ✓✓</span></span>
+    <span class="hero-reply" style="display:block;margin-top:16px;opacity:0;transition:opacity 1.2s">${tx(HOME.heroLine)}</span>`;
+  (function type(i = 0) {
+    const b = $("#heroBubble"), q = HOME.heroQuote;
+    b.querySelector(".txt").textContent = q.slice(0, i);
+    if (i < q.length) setTimeout(() => type(i + 1), 38);
+    else { b.classList.add("typed"); setTimeout(() => ($(".hero-reply").style.opacity = 1), 500); }
+  })();
   $("#intro").innerHTML = tx(HOME.intro);
   $("#doorsTitle").innerHTML = tx(HOME.doorsTitle);
   $("#frameTitle").innerHTML = tx(HOME.frameTitle);
@@ -213,13 +224,13 @@ GAMES.notebook = (stage, d, done) => {
 
 /* Dec 20: Baazigar star game */
 GAMES.baazigar = (stage, d, done) => {
-  const SANTA = 15;
+  const SANTA = 15, P = 50;
   let attempt = 0, score = 0, timer, spawn, left = 20;
   stage.innerHTML = `
-    <div class="hud"><span class="you">You: <b id="sc">0</b></span><span>⏱ <b id="tm">20</b>s</span><span>Santa's best: <b>${SANTA}</b></span></div>
+    <div class="hud"><span class="you">You: <b id="sc">0</b></span><span>⏱ <b id="tm">20</b>s</span><span>Santa: <b>${SANTA * P}</b></span></div>
     <div class="arena" id="arena"><div class="overlay" id="ov">
       <div style="font-size:2.4rem">⭐</div>
-      <p><b>${done ? "Rematch?" : "Ready, Baazigar?"}</b></p>
+      ${tx("{{" + d.startQuote + "}}")}<p><b>${done ? "Rematch?" : "Ready, Baazigar?"}</b></p>
       <button class="btn" id="go">${done ? "Play again" : "Start"}</button></div></div>`;
   const arena = $("#arena", stage);
   const end = () => {
@@ -227,11 +238,11 @@ GAMES.baazigar = (stage, d, done) => {
     const won = score > SANTA;
     const ov = document.createElement("div"); ov.className = "overlay";
     if (won) {
-      ov.innerHTML = `<div style="font-size:2.6rem">🏆</div><p><b>${score} vs ${SANTA}. Santa lost.</b></p>
+      ov.innerHTML = `<div style="font-size:2.6rem">🏆</div><p><b>${score * P} vs ${SANTA * P}. Santa lost.</b></p>
         <p>${attempt === 1 ? tx("[[Round 2 kooda avasaram padaledu. Sare, oppukuntanu.|You didn't even need a round 2. Fine, I accept.]]") : tx("[[Odipoyi gelichav. Asalaina Baazigar.|Lost first, won after. A true Baazigar.]]")}</p>`;
       arena.appendChild(ov); complete(d.day);
     } else {
-      ov.innerHTML = `<div style="font-size:2.4rem">😏</div><p><b>${score} vs ${SANTA}</b></p>
+      ov.innerHTML = `<div style="font-size:2.4rem">😏</div><p><b>${score * P} vs ${SANTA * P}</b></p>
         <p>"Main kabhi nahi haarti"…? ${tx("[[Inko round. Nenu wait chestanu.|One more round. I'll wait.]]")}</p>
         <button class="btn" id="go2">Baazigar mode →</button>`;
       arena.appendChild(ov); $("#go2", ov).onclick = () => { ov.remove(); start(); };
@@ -246,7 +257,7 @@ GAMES.baazigar = (stage, d, done) => {
       if (attempt > 1) s.style.fontSize = "2.6rem";
       const W = arena.clientWidth - 60, H = arena.clientHeight - 60;
       s.style.left = Math.random() * W + "px"; s.style.top = Math.random() * H + "px";
-      s.onpointerdown = (e) => { e.preventDefault(); score += pts; $("#sc", stage).textContent = score; s.remove(); };
+      s.onpointerdown = (e) => { e.preventDefault(); score += pts; $("#sc", stage).textContent = score * P; s.remove(); };
       arena.appendChild(s); setTimeout(() => s.remove(), life);
     };
     put(); spawn = setInterval(put, every);
@@ -310,7 +321,9 @@ GAMES.saturday = (stage, d, done) => {
   const ticket = () => `
     <div class="ticket"><div class="main">
       <h3>🎟️ One Saturday in Pune</h3><small>Issued by: Secret Santa · Valid: forever</small>
-      <ul>${d.plan.map((p) => `<li><b>${p.slot}:</b> ${esc(pick[p.slot] || "")}</li>`).join("")}</ul></div>
+      <ul>${d.plan.map((p) => `<li><b>${p.slot}:</b> ${esc(pick[p.slot] || "")}</li>`).join("")}</ul>
+      <p class="mt" style="font-size:.85rem"><b>Valid on:</b> "${esc(d.ticketValid)}"</p>
+      ${tx("{{" + d.ticketPunch + "}}")}</div>
       <div class="stub"><big>2</big>ADMIT<br>No expiry</div></div>`;
   stage.innerHTML = d.plan.map((p) => `<div class="slot"><h4>${p.slot}</h4><div class="opts">${p.opts.map((o) =>
       `<button class="opt ${pick[p.slot] === o ? "sel" : ""}" data-s="${p.slot}">${esc(o)}</button>`).join("")}</div></div>`).join("")
@@ -334,11 +347,11 @@ GAMES.puzzle = async (stage, d, done) => {
   let sel = null;
   const draw = () => {
     const solved = order.every((v, i) => v === i);
-    stage.innerHTML = `<div class="puzzle ${solved ? "solved" : ""}">${order.map((v, i) => {
+    stage.innerHTML = `${tx("{{" + d.puzzleQuote + "}}")}<div class="puzzle ${solved ? "solved" : ""}">${order.map((v, i) => {
       const pos = `${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%`;
       const bg = img ? `background-image:url('${img}');background-position:${pos}` : `background:hsl(${340 + v * 4},70%,${92 - v * 3}%)`;
       return `<button class="tile ${sel === i ? "sel" : ""}" data-i="${i}" style="${bg}">${v + 1}</button>`; }).join("")}</div>
-      <ul class="timeline" id="tl">${d.timeline.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+      <ul class="timeline" id="tl">${d.timeline.map((t) => `<li>${tx(t)}</li>`).join("")}</ul>`;
     if (solved) {
       stage.querySelectorAll("#tl li").forEach((li, i) => setTimeout(() => li.classList.add("in"), done ? 0 : 500 + i * 900));
       if (!done) { done = true; setTimeout(() => complete(d.day), 500 + d.timeline.length * 900); }
@@ -364,11 +377,15 @@ GAMES.reveal = async (stage, d, done) => {
     <p class="center" style="font-family:Caveat,cursive;font-size:1.4rem">Your Secret Santa is…</p>
     <div class="santa-photo">${sp ? `<img src="${sp}" alt="">` : "🎅"}</div>
     <div class="reveal-name">${esc(CONFIG.santaName)} ${CONFIG.santaEmoji}</div>
+    <div class="center-bubble">${tx("{{" + d.nameQuote + "}}")}</div>
     <div class="day-letter" style="background:#fff;border-radius:16px;padding:18px 18px 6px">${tx(d.reveal)}</div>
-    <div class="answers"><p class="mt">${tx(d.answersIntro)}</p>${answers ? `<div class="mt">${answers}</div>` : `<p class="mt" style="color:var(--muted)">(You left these blank. Bring the answers anyway 😉)</p>`}</div>
-    <div class="empty-polaroid"><div class="ph">📸</div><p>${tx(d.emptyPhoto)}<br><small>${esc(d.emptyPhotoSub)}</small></p></div>
+    <div class="answers"><div class="mt day-letter">${tx(d.answersIntro)}</div>${answers ? `<div class="mt">${answers}</div>` : `<p class="mt" style="color:var(--muted)">(You left these blank. Bring the answers anyway 😉)</p>`}</div>
+    <div class="empty-polaroid"><div class="ph">📸</div><p>${tx(d.emptyPhoto)}</p></div>
+    <div class="center-bubble">${tx("{{" + d.emptyQuote + "}}")}</div><p class="center" style="color:var(--muted);font-size:.9rem">${esc(d.emptyPhotoSub)}</p>
     <div class="pact"><h3>${tx(d.pactTitle)}</h3><ol>${d.pact.map((p) => `<li>${tx(p)}</li>`).join("")}</ol>
-      <p class="center mt"><button class="btn" id="deal">${state.sealed ? "Sealed 🤜🤛" : "Deal 🤜"}</button></p>
+      ${tx("{{" + d.pactQuote + "}}")}
+      <p class="center mt"><button class="btn" id="deal">${state.sealed ? "Sealed 🤜🤛" : esc(d.pactButton)}</button></p>
+      <div id="pactReply">${state.sealed ? tx("{{" + d.pactReply + "}}") : ""}</div>
       <div class="sealed" id="sealedMsg">${state.sealed ? tx(d.sealed) : ""}</div></div>
     ${wa}
     <p class="teaser" style="margin-top:28px">${tx(d.closing)}</p>`;
@@ -376,7 +393,8 @@ GAMES.reveal = async (stage, d, done) => {
     stage.innerHTML = body;
     $("#deal", stage).onclick = () => {
       state.sealed = true; save(); $("#deal", stage).textContent = "Sealed 🤜🤛";
-      $("#sealedMsg", stage).innerHTML = tx(d.sealed); confetti(160);
+      $("#pactReply", stage).innerHTML = tx("{{" + d.pactReply + "}}");
+      setTimeout(() => { $("#sealedMsg", stage).innerHTML = tx(d.sealed); confetti(160); }, 900);
     };
   };
   if (done) return show();
