@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Prerana kosam ✨ — 7 Doors</title>
+<meta name="description" content="Seven doors. One opens every day. All of them are yours." />
+<meta name="theme-color" content="#fbeff0" />
+<meta name="robots" content="noindex, nofollow" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Nunito:wght@400;600;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<button id="musicBtn" class="music" aria-label="Play soft music">♪ <span>music</span></button>
+
+<main>
+  <!-- HERO -->
+  <header class="hero">
+    <p class="kicker">December 19 → 25</p>
+    <h1>Hey <span class="name">Prerana</span> <span class="wave">✨</span></h1>
+    <p class="lead" id="heroLine"></p>
+    <p class="hint">💡 Pink lines are Telugu, so tap any of them to see it in English.</p>
+    <div class="countdown" id="countdown"></div>
+  </header>
+
+  <!-- INTRO LETTER -->
+  <section class="card letter" id="intro"></section>
+
+  <!-- DOORS -->
+  <section class="section">
+    <h2 class="sec-title" id="doorsTitle"></h2>
+    <div class="doors" id="doors"></div>
+  </section>
+
+  <!-- MEMORY FRAME -->
+  <section class="section">
+    <h2 class="sec-title" id="frameTitle"></h2>
+    <p class="sec-sub" id="frameSub"></p>
+    <div class="frame-wrap">
+      <div class="memory-frame" id="memoryFrame"></div>
+      <p class="frame-caption" id="frameCaption"></p>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="section">
+    <h2 class="sec-title" id="galleryTitle"></h2>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+
+<!-- DAY MODAL -->
+<div class="modal" id="modal" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dayTitle">
+    <button class="close" id="closeModal" aria-label="Close">✕</button>
+    <div id="dayContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

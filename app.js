@@ -1,0 +1,471 @@
+/* ================= helpers ================= */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+// [[telugu|english]] -> tappable span
+const tx = (s = "") =>
+  String(s).replace(/\[\[([^|\]]+)\|([^\]]+)\]\]/g, (_, te, en) =>
+    `<span class="te" role="button" tabindex="0" data-te="${esc(te)}" data-en="${esc(en)}">${te}</span>`);
+
+const params = new URLSearchParams(location.search);
+const PREVIEW = params.get("preview") === CONFIG.previewKey;
+const now = () => {
+  const d = params.get("date"); // testing: ?preview=santa&date=2026-12-21
+  if (PREVIEW && d) { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd, 10); }
+  return new Date();
+};
+const openDate = (day) => new Date(CONFIG.year, CONFIG.month, day);
+const isOpen = (day) => (PREVIEW && !params.get("date")) || now() >= openDate(day);
+
+const KEY = "sneham_v1";
+const state = Object.assign({ done: {}, answers: {}, plan: null, sealed: false }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(state));
+
+function toast(html, ms = 2600) {
+  const t = $("#toast"); t.innerHTML = html; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), ms);
+}
+function loadImg(src) {
+  return new Promise((res) => { const i = new Image(); i.onload = () => res(src); i.onerror = () => res(null); i.src = src; });
+}
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* Telugu tap to translate */
+function flipTe(el) {
+  const en = el.classList.toggle("en");
+  el.textContent = en ? el.dataset.en : el.dataset.te;
+}
+document.addEventListener("click", (e) => { const t = e.target.closest(".te"); if (t) { e.stopPropagation(); flipTe(t); } }, true);
+document.addEventListener("keydown", (e) => {
+  const t = e.target.closest && e.target.closest(".te");
+  if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); flipTe(t); }
+  if (e.key === "Escape") closeModal();
+});
+
+/* ================= home ================= */
+function renderHome() {
+  $("#heroLine").innerHTML = tx(HOME.heroLine);
+  $("#intro").innerHTML = tx(HOME.intro);
+  $("#doorsTitle").innerHTML = tx(HOME.doorsTitle);
+  $("#frameTitle").innerHTML = tx(HOME.frameTitle);
+  $("#frameSub").innerHTML = tx(HOME.frameSub);
+  $("#galleryTitle").innerHTML = tx(HOME.galleryTitle);
+  $("#foot").innerHTML = tx(HOME.foot);
+  renderDoors(); renderFrame(); renderGallery(); tickCountdown();
+  setInterval(tickCountdown, 1000);
+}
+
+function renderDoors() {
+  const n = now();
+  $("#doors").innerHTML = DAYS.map((d) => {
+    const open = isOpen(d.day);
+    const today = n.getDate() === d.day && n.getMonth() === CONFIG.month && n.getFullYear() === CONFIG.year;
+    const cls = ["door", open ? "" : "locked", today ? "today" : "", state.done[d.day] ? "done" : "", d.day === 25 ? "big" : ""].join(" ");
+    const st = state.done[d.day] ? "opened" : open ? (today ? "today ✨" : "open") : "🔒";
+    return `<button class="${cls}" data-day="${d.day}" aria-label="December ${d.day}">
+      <span class="d-icon">${d.icon}</span><span class="d-num">${d.day}</span><span class="d-mon">Dec</span><span class="d-state">${st}</span></button>`;
+  }).join("");
+  $("#doors").onclick = (e) => {
+    const b = e.target.closest(".door"); if (!b) return;
+    const day = +b.dataset.day;
+    if (!isOpen(day)) {
+      b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+      toast(tx(HOME.lockedMsg) + ` · Dec ${day}`);
+      return;
+    }
+    openDay(day);
+  };
+}
+
+async function renderFrame() {
+  const img = await loadImg(PHOTOS.convocation);
+  const pieces = DAYS.slice(0, 6).map((d, i) => {
+    const on = state.done[d.day];
+    const pos = `${(i % 3) * 50}% ${Math.floor(i / 3) * 100}%`;
+    const bg = on && img ? `background-image:url('${img}');background-position:${pos}` : "";
+    return `<div class="piece ${on ? "" : "hidden"}" style="${bg}">${on ? (img ? "" : "💗") : d.day}</div>`;
+  });
+  $("#memoryFrame").innerHTML = pieces.join("");
+  const all = DAYS.slice(0, 6).every((d) => state.done[d.day]);
+  $("#frameCaption").innerHTML = tx(all ? HOME.frameComplete : HOME.frameIncomplete);
+}
+
+async function renderGallery() {
+  const items = await Promise.all(PHOTOS.gallery.map(async (g, i) => {
+    const ok = await loadImg(g.src);
+    const emo = ["🌸", "🧠", "☁️", "🎓", "📜", "👑"][i % 6];
+    return `<figure class="polaroid"><div class="ph">${ok ? `<img src="${ok}" alt="" loading="lazy">` : emo}</div><p>${tx(g.cap)}</p></figure>`;
+  }));
+  $("#gallery").innerHTML = items.join("");
+}
+
+function tickCountdown() {
+  const n = now(), first = openDate(19), next = DAYS.map((d) => openDate(d.day)).find((t) => t > n);
+  const fmt = (ms) => {
+    const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (d ? `<b>${d}</b>d ` : "") + `<b>${h}</b>h <b>${m}</b>m <b>${sec}</b>s`;
+  };
+  let html;
+  if (n < first) html = `${tx("[[Modati thalupu terichedi|First door opens in]]")} ${fmt(first - n)}`;
+  else if (next) html = `${tx("[[Ee roju thalupu terichi undi ✨|Today's door is open ✨]]")} · next in ${fmt(next - n)}`;
+  else html = tx("[[Edu thalupulu terichi unnayi. Eppatiki.|All seven doors are open. Forever.]]") + " 🎄";
+  $("#countdown").innerHTML = html;
+}
+
+/* ================= modal / day ================= */
+function openDay(day) {
+  const d = DAYS.find((x) => x.day === day);
+  const done = !!state.done[day];
+  const after = day === 25 ? "" : `
+    <div class="after ${done ? "show" : ""}" id="after">
+      <div class="day-letter">${tx(d.after)}</div>
+      <div class="clue"><b>🕵️ Santa clue #${day - 18}</b>${tx(d.clue)}</div>
+      <div class="qod">
+        <label>💭 ${tx("[[Ee roju prashna|Today's question]]")}</label>
+        <small>${esc(d.question)}</small>
+        <textarea rows="3" id="ans" placeholder="Take your time. Only you can see this…">${esc(state.answers[day] || "")}</textarea>
+        <div class="saved" id="savedNote"></div>
+      </div>
+      <p class="teaser">${tx(d.teaser)}</p>
+    </div>`;
+  $("#dayContent").innerHTML = `
+    <div class="day-head">
+      <div class="d-date">December ${day}</div>
+      <h2 id="dayTitle">${d.icon} ${esc(d.title)}</h2>
+      <div class="d-te">${tx(d.te)}</div>
+    </div>
+    <div class="day-letter">${tx(d.letter)}</div>
+    <div class="stage" id="stage"></div>
+    ${after}`;
+  $("#modal").classList.add("open"); $("#modal").setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+  $(".sheet").scrollTop = 0;
+  const ta = $("#ans");
+  if (ta) ta.addEventListener("input", () => {
+    state.answers[day] = ta.value; save();
+    $("#savedNote").textContent = "saved on your phone ✓";
+  });
+  requestAnimationFrame(() => GAMES[d.game]($("#stage"), d, done));
+}
+function closeModal() {
+  $("#modal").classList.remove("open"); $("#modal").setAttribute("aria-hidden", "true");
+  document.body.style.overflow = ""; $("#dayContent").innerHTML = "";
+  if (GAMES._cleanup) { GAMES._cleanup(); GAMES._cleanup = null; }
+}
+$("#closeModal").onclick = closeModal;
+$("#modal").addEventListener("click", (e) => { if (e.target.id === "modal") closeModal(); });
+
+function complete(day) {
+  const first = !state.done[day];
+  state.done[day] = true; save();
+  const a = $("#after");
+  if (a && !a.classList.contains("show")) {
+    a.classList.add("show");
+    setTimeout(() => a.scrollIntoView({ behavior: "smooth", block: "start" }), 350);
+  }
+  if (first) {
+    confetti(day === 25 ? 220 : 90);
+    if (day < 25) toast(tx("[[Memory Frame lo oka kotha mukka!|A new piece in your Memory Frame!]]") + " 🧩", 3200);
+  }
+  renderDoors(); renderFrame();
+}
+
+/* ================= games ================= */
+const GAMES = {};
+
+/* Dec 19: scratch cards */
+GAMES.notebook = (stage, d, done) => {
+  stage.innerHTML = `<div class="scratch-grid">${d.cards.map((c, i) =>
+    `<div class="scratch ${done ? "cleared" : ""}"><div class="msg">${tx(c)}</div><canvas data-i="${i}"></canvas></div>`).join("")}</div>
+    <p class="center mt" style="color:var(--muted);font-size:.9rem">Rub each card with your finger ✨</p>`;
+  if (done) return;
+  let cleared = 0;
+  stage.querySelectorAll(".scratch canvas").forEach((cv) => {
+    const box = cv.parentElement, r = box.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    const ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+    g.addColorStop(0, "#f4b6c2"); g.addColorStop(1, "#f9d4c2");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, r.width, r.height);
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = "600 22px Caveat, cursive"; ctx.textAlign = "center";
+    ctx.fillText(`scratch me ✨ (${+cv.dataset.i + 1}/6)`, r.width / 2, r.height / 2 + 6);
+    ctx.globalCompositeOperation = "destination-out";
+    let down = false, moves = 0;
+    const pt = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+    const rub = (e) => {
+      if (!down) return; e.preventDefault();
+      const [x, y] = pt(e); ctx.beginPath(); ctx.arc(x, y, 22, 0, Math.PI * 2); ctx.fill();
+      if (++moves % 12 === 0) check();
+    };
+    const check = () => {
+      const data = ctx.getImageData(0, 0, cv.width, cv.height).data; let clear = 0, tot = 0;
+      for (let i = 3; i < data.length; i += 4 * 40) { tot++; if (data[i] === 0) clear++; }
+      if (clear / tot > 0.45 && !box.classList.contains("cleared")) {
+        box.classList.add("cleared");
+        if (++cleared === d.cards.length) setTimeout(() => complete(d.day), 600);
+      }
+    };
+    cv.addEventListener("pointerdown", (e) => { down = true; cv.setPointerCapture(e.pointerId); rub(e); });
+    cv.addEventListener("pointermove", rub);
+    cv.addEventListener("pointerup", () => { down = false; check(); });
+    cv.addEventListener("pointercancel", () => (down = false));
+  });
+};
+
+/* Dec 20: Baazigar star game */
+GAMES.baazigar = (stage, d, done) => {
+  const SANTA = 15;
+  let attempt = 0, score = 0, timer, spawn, left = 20;
+  stage.innerHTML = `
+    <div class="hud"><span class="you">You: <b id="sc">0</b></span><span>⏱ <b id="tm">20</b>s</span><span>Santa's best: <b>${SANTA}</b></span></div>
+    <div class="arena" id="arena"><div class="overlay" id="ov">
+      <div style="font-size:2.4rem">⭐</div>
+      <p><b>${done ? "Rematch?" : "Ready, Baazigar?"}</b></p>
+      <button class="btn" id="go">${done ? "Play again" : "Start"}</button></div></div>`;
+  const arena = $("#arena", stage);
+  const end = () => {
+    clearInterval(timer); clearInterval(spawn); arena.querySelectorAll(".star").forEach((s) => s.remove());
+    const won = score > SANTA;
+    const ov = document.createElement("div"); ov.className = "overlay";
+    if (won) {
+      ov.innerHTML = `<div style="font-size:2.6rem">🏆</div><p><b>${score} vs ${SANTA}. Santa lost.</b></p>
+        <p>${attempt === 1 ? tx("[[Round 2 kooda avasaram padaledu. Sare, oppukuntanu.|You didn't even need a round 2. Fine, I accept.]]") : tx("[[Odipoyi gelichav. Asalaina Baazigar.|Lost first, won after. A true Baazigar.]]")}</p>`;
+      arena.appendChild(ov); complete(d.day);
+    } else {
+      ov.innerHTML = `<div style="font-size:2.4rem">😏</div><p><b>${score} vs ${SANTA}</b></p>
+        <p>"Main kabhi nahi haarti"…? ${tx("[[Inko round. Nenu wait chestanu.|One more round. I'll wait.]]")}</p>
+        <button class="btn" id="go2">Baazigar mode →</button>`;
+      arena.appendChild(ov); $("#go2", ov).onclick = () => { ov.remove(); start(); };
+    }
+  };
+  const start = () => {
+    attempt++; score = 0; left = 20; $("#sc", stage).textContent = 0; $("#tm", stage).textContent = 20;
+    const life = attempt === 1 ? 800 : 1500, every = attempt === 1 ? 850 : 520, pts = attempt >= 3 ? 2 : 1;
+    const put = () => {
+      const s = document.createElement("button"); s.className = "star"; s.setAttribute("aria-label", "star");
+      s.textContent = Math.random() < 0.2 ? "💖" : "⭐";
+      if (attempt > 1) s.style.fontSize = "2.6rem";
+      const W = arena.clientWidth - 60, H = arena.clientHeight - 60;
+      s.style.left = Math.random() * W + "px"; s.style.top = Math.random() * H + "px";
+      s.onpointerdown = (e) => { e.preventDefault(); score += pts; $("#sc", stage).textContent = score; s.remove(); };
+      arena.appendChild(s); setTimeout(() => s.remove(), life);
+    };
+    put(); spawn = setInterval(put, every);
+    timer = setInterval(() => { left--; $("#tm", stage).textContent = left; if (left <= 0) end(); }, 1000);
+  };
+  $("#go", stage).onclick = () => { $("#ov", stage).remove(); start(); };
+  GAMES._cleanup = () => { clearInterval(timer); clearInterval(spawn); };
+};
+
+/* Dec 21: mirror */
+GAMES.mirror = (stage, d, done) => {
+  stage.innerHTML = `<div class="mirror ${done ? "clear" : ""}" id="mir">
+    ${d.labels.map(([a, b], i) => `<button class="label ${done ? "flipped" : ""}" style="--rot:${(i % 2 ? 1 : -1) * (2 + i)}deg" data-b="${esc(b)}">${done ? esc(b) : esc(a)}</button>`).join("")}
+    <div class="truth">${tx(d.mirrorTruth)}</div></div>
+    <p class="center mt" style="color:var(--muted);font-size:.9rem">Tap every label on the mirror</p>`;
+  if (done) return;
+  let n = 0;
+  stage.querySelectorAll(".label").forEach((l) => l.onclick = () => {
+    if (l.classList.contains("flipped")) return;
+    l.classList.add("flipped"); l.textContent = l.dataset.b;
+    if (++n === d.labels.length) setTimeout(() => { $("#mir", stage).classList.add("clear"); setTimeout(() => complete(d.day), 1600); }, 900);
+  });
+};
+
+/* Dec 22: lanterns */
+GAMES.lanterns = (stage, d, done) => {
+  stage.innerHTML = `
+    <div class="sky" id="sky"><div class="placeholder" id="ph">${done ? "The sky is lighter now. 🌙" : "Write a thought below. It'll become a lantern."}</div></div>
+    <div class="add-row"><input type="text" id="worry" maxlength="70" placeholder="Something on your mind…"><button class="btn" id="add">Light</button></div>
+    <div class="chips">${d.suggestions.map((s) => `<button class="chip">${esc(s)}</button>`).join("")}</div>
+    <p class="center mt"><button class="btn ghost" id="all">Let them all go 🕊️</button></p>
+    <p class="center" style="color:var(--muted);font-size:.85rem;margin-top:8px">Nothing you write here is saved anywhere.</p>`;
+  const sky = $("#sky", stage); let count = 0, released = 0;
+  const add = (text) => {
+    text = text.trim(); if (!text) return;
+    if (sky.querySelectorAll(".lantern:not(.fly)").length >= 5) { toast("Let a few go first 🏮"); return; }
+    $("#ph", stage).style.display = "none";
+    const l = document.createElement("button"); l.className = "lantern"; l.textContent = text;
+    l.style.left = (8 + ((count++ * 19) % 72)) + "%";
+    l.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); l.style.setProperty("--dr", (Math.random() * 16 - 8) + "deg");
+    l.onclick = () => release(l); sky.appendChild(l);
+  };
+  const release = (l) => {
+    if (l.classList.contains("fly")) return;
+    l.classList.add("fly"); released++;
+    setTimeout(() => {
+      l.remove();
+      if (!sky.querySelector(".lantern")) { const p = $("#ph", stage); p.style.display = "flex"; p.textContent = "The sky is lighter now. 🌙"; }
+      if (released >= 1 && !sky.querySelector(".lantern:not(.fly)")) complete(d.day);
+    }, 4000);
+  };
+  $("#add", stage).onclick = () => { const i = $("#worry", stage); add(i.value); i.value = ""; i.focus(); };
+  $("#worry", stage).onkeydown = (e) => { if (e.key === "Enter") $("#add", stage).click(); };
+  stage.querySelectorAll(".chip").forEach((c) => c.onclick = () => { add(c.textContent); c.remove(); });
+  $("#all", stage).onclick = () => sky.querySelectorAll(".lantern:not(.fly)").forEach((l, i) => setTimeout(() => release(l), i * 350));
+};
+
+/* Dec 23: plan a Pune Saturday */
+GAMES.saturday = (stage, d, done) => {
+  const pick = Object.assign({}, state.plan || {});
+  const ticket = () => `
+    <div class="ticket"><div class="main">
+      <h3>🎟️ One Saturday in Pune</h3><small>Issued by: Secret Santa · Valid: forever</small>
+      <ul>${d.plan.map((p) => `<li><b>${p.slot}:</b> ${esc(pick[p.slot] || "")}</li>`).join("")}</ul></div>
+      <div class="stub"><big>2</big>ADMIT<br>No expiry</div></div>`;
+  stage.innerHTML = d.plan.map((p) => `<div class="slot"><h4>${p.slot}</h4><div class="opts">${p.opts.map((o) =>
+      `<button class="opt ${pick[p.slot] === o ? "sel" : ""}" data-s="${p.slot}">${esc(o)}</button>`).join("")}</div></div>`).join("")
+    + `<p class="center"><button class="btn" id="issue">Issue my ticket 🎟️</button></p><div id="tk">${done && state.plan ? ticket() : ""}</div>`;
+  stage.querySelectorAll(".opt").forEach((b) => b.onclick = () => {
+    pick[b.dataset.s] = b.textContent;
+    stage.querySelectorAll(`.opt[data-s="${b.dataset.s}"]`).forEach((x) => x.classList.toggle("sel", x === b));
+  });
+  $("#issue", stage).onclick = () => {
+    const missing = d.plan.find((p) => !pick[p.slot]);
+    if (missing) { toast(`Pick something for ${missing.slot} too ✨`); return; }
+    state.plan = pick; save(); $("#tk", stage).innerHTML = ticket(); complete(d.day);
+  };
+};
+
+/* Dec 24: swap puzzle */
+GAMES.puzzle = async (stage, d, done) => {
+  const img = await loadImg(PHOTOS.puzzle);
+  let order = done ? [...Array(9).keys()] : shuffle([...Array(9).keys()]);
+  while (!done && order.every((v, i) => v === i)) order = shuffle(order);
+  let sel = null;
+  const draw = () => {
+    const solved = order.every((v, i) => v === i);
+    stage.innerHTML = `<div class="puzzle ${solved ? "solved" : ""}">${order.map((v, i) => {
+      const pos = `${(v % 3) * 50}% ${Math.floor(v / 3) * 50}%`;
+      const bg = img ? `background-image:url('${img}');background-position:${pos}` : `background:hsl(${340 + v * 4},70%,${92 - v * 3}%)`;
+      return `<button class="tile ${sel === i ? "sel" : ""}" data-i="${i}" style="${bg}">${v + 1}</button>`; }).join("")}</div>
+      <ul class="timeline" id="tl">${d.timeline.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    if (solved) {
+      stage.querySelectorAll("#tl li").forEach((li, i) => setTimeout(() => li.classList.add("in"), done ? 0 : 500 + i * 900));
+      if (!done) { done = true; setTimeout(() => complete(d.day), 500 + d.timeline.length * 900); }
+      return;
+    }
+    stage.querySelectorAll(".tile").forEach((t) => t.onclick = () => {
+      const i = +t.dataset.i;
+      if (sel === null) sel = i;
+      else { [order[sel], order[i]] = [order[i], order[sel]]; sel = null; }
+      draw();
+    });
+  };
+  draw();
+};
+
+/* Dec 25: reveal */
+GAMES.reveal = async (stage, d, done) => {
+  const sp = await loadImg(PHOTOS.santa);
+  const answers = DAYS.filter((x) => x.question && (state.answers[x.day] || "").trim())
+    .map((x) => `<div class="a"><small>Dec ${x.day} · ${esc(x.question)}</small>${esc(state.answers[x.day])}</div>`).join("");
+  const wa = CONFIG.whatsapp ? `<p class="center mt"><a class="btn" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Deal 🤜 — Merry Christmas, Santa!")}" target="_blank" rel="noopener">Reply to Santa on WhatsApp</a></p>` : "";
+  const body = `
+    <p class="center" style="font-family:Caveat,cursive;font-size:1.4rem">Your Secret Santa is…</p>
+    <div class="santa-photo">${sp ? `<img src="${sp}" alt="">` : "🎅"}</div>
+    <div class="reveal-name">${esc(CONFIG.santaName)} ${CONFIG.santaEmoji}</div>
+    <div class="day-letter" style="background:#fff;border-radius:16px;padding:18px 18px 6px">${tx(d.reveal)}</div>
+    <div class="answers"><p class="mt">${tx(d.answersIntro)}</p>${answers ? `<div class="mt">${answers}</div>` : `<p class="mt" style="color:var(--muted)">(You left these blank. Bring the answers anyway 😉)</p>`}</div>
+    <div class="empty-polaroid"><div class="ph">📸</div><p>${tx(d.emptyPhoto)}<br><small>${esc(d.emptyPhotoSub)}</small></p></div>
+    <div class="pact"><h3>${tx(d.pactTitle)}</h3><ol>${d.pact.map((p) => `<li>${tx(p)}</li>`).join("")}</ol>
+      <p class="center mt"><button class="btn" id="deal">${state.sealed ? "Sealed 🤜🤛" : "Deal 🤜"}</button></p>
+      <div class="sealed" id="sealedMsg">${state.sealed ? tx(d.sealed) : ""}</div></div>
+    ${wa}
+    <p class="teaser" style="margin-top:28px">${tx(d.closing)}</p>`;
+  const show = () => {
+    stage.innerHTML = body;
+    $("#deal", stage).onclick = () => {
+      state.sealed = true; save(); $("#deal", stage).textContent = "Sealed 🤜🤛";
+      $("#sealedMsg", stage).innerHTML = tx(d.sealed); confetti(160);
+    };
+  };
+  if (done) return show();
+  stage.innerHTML = `<button class="gift" id="gift" aria-label="Open the gift">🎁</button><p class="center" style="color:var(--muted)">tap tap tap…</p>`;
+  let taps = 0;
+  $("#gift", stage).onclick = (e) => {
+    taps++; e.currentTarget.style.transform = `scale(${1 + taps * 0.12}) rotate(${taps % 2 ? 8 : -8}deg)`;
+    if (taps >= 3) { show(); complete(25); }
+  };
+};
+
+/* ================= snow ================= */
+(function snow() {
+  const c = $("#snow"), x = c.getContext("2d"); let W, H, flakes;
+  const size = () => {
+    W = c.width = innerWidth; H = c.height = innerHeight;
+    flakes = Array.from({ length: Math.min(70, Math.floor(W / 14)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 3, s: 0.3 + Math.random() * 0.8, d: Math.random() * 6 }));
+  };
+  size(); addEventListener("resize", size);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  (function loop(t) {
+    x.clearRect(0, 0, W, H);
+    for (const f of flakes) {
+      f.y += f.s; f.x += Math.sin(t / 1500 + f.d) * 0.4;
+      if (f.y > H) { f.y = -5; f.x = Math.random() * W; }
+      x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fillStyle = f.r > 2.5 ? "rgba(244,182,194,.8)" : "rgba(255,255,255,.95)"; x.fill();
+    }
+    requestAnimationFrame(loop);
+  })(0);
+})();
+
+/* ================= confetti ================= */
+function confetti(n = 100) {
+  const c = $("#confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#f4b6c2", "#e07a93", "#e9b872", "#cfe8dc", "#fff"];
+  const ps = Array.from({ length: n }, () => ({ x: innerWidth / 2, y: innerHeight * 0.35, vx: (Math.random() - 0.5) * 14, vy: -Math.random() * 14 - 4, r: 4 + Math.random() * 5, c: cols[Math.floor(Math.random() * cols.length)], a: Math.random() * 6, heart: Math.random() < 0.25 }));
+  let f = 0;
+  (function loop() {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const p of ps) {
+      p.vy += 0.35; p.x += p.vx; p.y += p.vy; p.vx *= 0.99; p.a += 0.1;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.fillStyle = p.c;
+      if (p.heart) { x.font = `${p.r * 3}px serif`; x.fillText("💗", 0, 0); } else x.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.6);
+      x.restore();
+    }
+    if (++f < 180) requestAnimationFrame(loop); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+/* ================= soft music box (generated, no file) ================= */
+const Music = (() => {
+  let ctx, master, playing = false, timer, step = 0;
+  // original gentle melody (C major pentatonic), 16 steps; 0 = rest
+  const N = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const mel = [76, 79, 81, 79, 76, 74, 72, 0, 74, 76, 79, 84, 81, 79, 76, 0, 72, 74, 76, 79, 76, 74, 72, 0, 69, 72, 74, 76, 74, 72, 0, 0];
+  const bass = [48, 45, 41, 43];
+  const note = (freq, t, dur, vol, type = "sine") => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  };
+  const tick = () => {
+    const t = ctx.currentTime + 0.05, m = mel[step % mel.length];
+    if (m) { note(N(m), t, 1.8, 0.12); note(N(m + 12), t, 0.9, 0.03, "triangle"); }
+    if (step % 8 === 0) note(N(bass[(step / 8) % 4]), t, 3.2, 0.07);
+    step++;
+  };
+  return {
+    toggle() {
+      if (!ctx) {
+        ctx = new (window.AudioContext || window.webkitAudioContext)();
+        master = ctx.createGain(); master.gain.value = 0.8;
+        const dl = ctx.createDelay(), fb = ctx.createGain(), wet = ctx.createGain();
+        dl.delayTime.value = 0.33; fb.gain.value = 0.35; wet.gain.value = 0.35;
+        master.connect(ctx.destination); master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(ctx.destination);
+      }
+      if (ctx.state === "suspended") ctx.resume();
+      playing = !playing;
+      if (playing) { tick(); timer = setInterval(tick, 420); } else clearInterval(timer);
+      return playing;
+    },
+  };
+})();
+$("#musicBtn").onclick = (e) => {
+  const on = Music.toggle(); const b = e.currentTarget;
+  b.classList.toggle("on", on); b.querySelector("span").textContent = on ? "playing" : "music";
+};
+
+renderHome();
+if (PREVIEW) toast("Preview mode: every door is unlocked 🔓", 3500);
