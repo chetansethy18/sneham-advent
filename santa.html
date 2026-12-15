@@ -23,6 +23,7 @@
   .empty{text-align:center;font-family:Caveat,cursive;font-size:1.5rem;color:#b84d6b;margin-top:20px}
   .bar{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
   .ghost{background:#fff;color:#b84d6b}
+  .del{background:none;color:#b84d6b;padding:0 4px;font-size:.8rem;font-weight:700;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -53,10 +54,17 @@ async function load(key){
   $("#login").hidden = true; $("#box").hidden = false;
   const a = j.answers;
   $("#count").textContent = a.length ? `${a.length} message${a.length > 1 ? "s" : ""}` : "";
-  $("#list").innerHTML = a.length ? a.map(x => `
-    <div class="item"><div class="meta"><span>${esc(NAMES[x.day] || x.day)}</span><span>${new Date(x.at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})}</span></div>
+  $("#list").innerHTML = a.length ? a.map((x, i) => `
+    <div class="item"><div class="meta"><span>${esc(NAMES[x.day] || x.day)}</span><span>${new Date(x.at).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"})} <button class="del" data-i="${i}">delete</button></span></div>
     <div class="q">${esc(x.question)}</div><div class="a">${esc(x.answer)}</div></div>`).join("")
     : `<p class="empty">Nothing yet. Let her take her time 🙂</p>`;
+  document.querySelectorAll(".del").forEach(b => b.onclick = async () => {
+    const x = a[+b.dataset.i];
+    if (!confirm("Delete this message permanently? It can't be recovered.\n\n" + x.answer.slice(0, 120))) return;
+    const r = await fetch("/api/delete", { method: "POST", headers: { "Content-Type": "application/json", "x-santa-key": key }, body: JSON.stringify({ raw: x.raw }) });
+    if (!r.ok) return alert("Couldn't delete. Try again.");
+    load(key);
+  });
   return true;
 }
 $("#f").onsubmit = e => { e.preventDefault(); load($("#k").value); };

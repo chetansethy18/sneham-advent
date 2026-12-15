@@ -5,7 +5,7 @@
 const CLOSE_AT = Date.parse("2027-01-01T18:30:00Z");
 
 // Still allowed after closing: Santa's mailbox + its API
-const ALWAYS_OPEN = ["/santa", "/santa.html", "/api/answers"];
+const ALWAYS_OPEN = ["/santa", "/santa.html", "/api/answers", "/api/delete"];
 
 const CLOSED_PAGE = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">

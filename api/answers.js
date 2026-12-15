@@ -8,7 +8,7 @@ module.exports = async (req, res) => {
   try {
     const list = (await redis("LRANGE", "answers", 0, 499)) || [];
     res.setHeader("Cache-Control", "no-store");
-    res.status(200).json({ ok: true, answers: list.map((s) => JSON.parse(s)) });
+    res.status(200).json({ ok: true, answers: list.map((s) => ({ ...JSON.parse(s), raw: s })) });
   } catch (e) {
     res.status(e.message === "db-not-configured" ? 503 : 500).json({ ok: false, error: e.message });
   }
