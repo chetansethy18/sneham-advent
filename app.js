@@ -18,7 +18,10 @@ const now = () => {
   return new Date();
 };
 const openDate = (day) => new Date(CONFIG.year, CONFIG.month, day);
-const isOpen = (day) => (PREVIEW && !params.get("date")) || now() >= openDate(day);
+const ALL = () => [...DAYS, BONUS];
+const findDay = (day) => ALL().find((x) => x.day === day);
+const dateOf = (d) => (d.date ? new Date(d.date[0], d.date[1], d.date[2]) : openDate(d.day));
+const isOpen = (day) => (PREVIEW && !params.get("date")) || now() >= dateOf(findDay(day));
 
 const KEY = "sneham_v1";
 const state = Object.assign({ done: {}, answers: {}, plan: null, sealed: false }, JSON.parse(localStorage.getItem(KEY) || "{}"));
@@ -67,20 +70,21 @@ function renderHome() {
 
 function renderDoors() {
   const n = now();
-  $("#doors").innerHTML = DAYS.map((d) => {
-    const open = isOpen(d.day);
-    const today = n.getDate() === d.day && n.getMonth() === CONFIG.month && n.getFullYear() === CONFIG.year;
-    const cls = ["door", open ? "" : "locked", today ? "today" : "", state.done[d.day] ? "done" : "", d.day === 25 ? "big" : ""].join(" ");
+  $("#doors").innerHTML = ALL().map((d) => {
+    const open = isOpen(d.day), dt = dateOf(d);
+    const today = n.toDateString() === dt.toDateString();
+    const cls = ["door", open ? "" : "locked", today ? "today" : "", state.done[d.day] ? "done" : "", d.day === 25 ? "big" : "", d === BONUS ? "big bonus" : ""].join(" ");
     const st = state.done[d.day] ? "opened" : open ? (today ? "today ✨" : "open") : "🔒";
-    return `<button class="${cls}" data-day="${d.day}" aria-label="December ${d.day}">
-      <span class="d-icon">${d.icon}</span><span class="d-num">${d.day}</span><span class="d-mon">Dec</span><span class="d-state">${st}</span></button>`;
+    return `<button class="${cls}" data-day="${d.day}" aria-label="${d.mon || "Dec"} ${d.label || d.day}">
+      <span class="d-icon">${d.icon}</span><span class="d-num">${d.label || d.day}</span><span class="d-mon">${d.mon || "Dec"}</span><span class="d-state">${st}</span></button>`;
   }).join("");
   $("#doors").onclick = (e) => {
     const b = e.target.closest(".door"); if (!b) return;
     const day = +b.dataset.day;
     if (!isOpen(day)) {
       b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
-      toast(tx(HOME.lockedMsg) + ` · Dec ${day}`);
+      const d = findDay(day);
+      toast(d.lockedNote ? tx(d.lockedNote) + " 🎂" : tx(HOME.lockedMsg) + ` · Dec ${day}`);
       return;
     }
     openDay(day);
@@ -110,37 +114,38 @@ async function renderGallery() {
 }
 
 function tickCountdown() {
-  const n = now(), first = openDate(19), next = DAYS.map((d) => openDate(d.day)).find((t) => t > n);
+  const n = now(), first = openDate(19), next = ALL().map(dateOf).find((t) => t > n);
   const fmt = (ms) => {
     const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
     return (d ? `<b>${d}</b>d ` : "") + `<b>${h}</b>h <b>${m}</b>m <b>${sec}</b>s`;
   };
   let html;
   if (n < first) html = `${tx("[[Modati thalupu terichedi|First door opens in]]")} ${fmt(first - n)}`;
+  else if (next && +next === +dateOf(BONUS)) html = `${tx("[[Inka oka thalupu migilindi…|One more door is left…]]")} 🌟 ${fmt(next - n)}`;
   else if (next) html = `${tx("[[Ee roju thalupu terichi undi ✨|Today's door is open ✨]]")} · next in ${fmt(next - n)}`;
-  else html = tx("[[Edu thalupulu terichi unnayi. Eppatiki.|All seven doors are open. Forever.]]") + " 🎄";
+  else html = tx("[[Anni thalupulu terichi unnayi. Eppatiki.|Every door is open. Forever.]]") + " 🌟";
   $("#countdown").innerHTML = html;
 }
 
 /* ================= modal / day ================= */
 function openDay(day) {
-  const d = DAYS.find((x) => x.day === day);
+  const d = findDay(day);
   const done = !!state.done[day];
   const after = day === 25 ? "" : `
     <div class="after ${done ? "show" : ""}" id="after">
       <div class="day-letter">${tx(d.after)}</div>
-      <div class="clue"><b>🕵️ Santa clue #${day - 18}</b>${tx(d.clue)}</div>
+      ${d.clue ? `<div class="clue"><b>🕵️ Santa clue #${day - 18}</b>${tx(d.clue)}</div>` : ""}
       <div class="qod">
         <label>💭 ${tx("[[Ee roju prashna|Today's question]]")}</label>
         <small>${esc(d.question)}</small>
         <textarea rows="3" id="ans" placeholder="Take your time. Only you can see this…">${esc(state.answers[day] || "")}</textarea>
         <div class="saved" id="savedNote"></div>
       </div>
-      <p class="teaser">${tx(d.teaser)}</p>
+      ${d.teaser ? `<p class="teaser">${tx(d.teaser)}</p>` : ""}
     </div>`;
   $("#dayContent").innerHTML = `
     <div class="day-head">
-      <div class="d-date">December ${day}</div>
+      <div class="d-date">${d.dateLabel || "December " + day}</div>
       <h2 id="dayTitle">${d.icon} ${esc(d.title)}</h2>
       <div class="d-te">${tx(d.te)}</div>
     </div>
@@ -175,7 +180,7 @@ function complete(day) {
   }
   if (first) {
     confetti(day === 25 ? 220 : 90);
-    if (day < 25) toast(tx("[[Memory Frame lo oka kotha mukka!|A new piece in your Memory Frame!]]") + " 🧩", 3200);
+    if (day <= 24) toast(tx("[[Memory Frame lo oka kotha mukka!|A new piece in your Memory Frame!]]") + " 🧩", 3200);
   }
   renderDoors(); renderFrame();
 }
@@ -406,6 +411,19 @@ GAMES.reveal = async (stage, d, done) => {
   };
 };
 
+/* Bonus (14 March): tarot card flip */
+GAMES.star = (stage, d, done) => {
+  stage.innerHTML = `<div class="tarot ${done ? "flipped" : ""}" id="tarot" role="button" tabindex="0" aria-label="Flip the card">
+      <div class="tarot-inner">
+        <div class="tarot-back"><span>✦</span><b>XVII</b><small>tap to draw</small></div>
+        <div class="tarot-front"><img src="${d.photo}" alt="The Star"></div>
+      </div></div>`;
+  if (done) return;
+  const t = $("#tarot", stage);
+  const flip = () => { if (t.classList.contains("flipped")) return; t.classList.add("flipped"); setTimeout(() => complete(d.day), 1400); };
+  t.onclick = flip; t.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") flip(); };
+};
+
 /* ================= snow ================= */
 (function snow() {
   const c = $("#snow"), x = c.getContext("2d"); let W, H, flakes;
@@ -486,4 +504,4 @@ $("#musicBtn").onclick = (e) => {
 };
 
 renderHome();
-if (PREVIEW) toast("Preview mode: every door is unlocked 🔓", 3500);
+if (PREVIEW) toast(params.get("date") ? `Preview as of ${params.get("date")}` : "Preview mode: every door is unlocked 🔓", 3500);
