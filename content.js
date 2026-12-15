@@ -245,7 +245,7 @@ const DAYS = [
       {{me:[[Maatalu sulabham. Kalisi nadavadam asalu pani.|Talking is easy. Walking along together is the real thing.]]}}`,
     answersIntro: `
       {{Mujhe kisike baare main janana hain toh main usse se hee poochthi hoon}}
-      <p>Then here's the deal. These are the answers you wrote this week. They stay on your phone. I can't read them.</p>
+      <p>Then here's the deal. These are the answers you wrote this week. The ones you kept for yourself stay on your phone, and I can't read those. The ones you sent, I've read slowly, more than once.</p>
       <p>[[Avi naaku message lo kaadu, edurugaa cheppu.|Tell me these face to face, not over a message.]]</p>`,
     emptyPhoto: "[[Mana first photo. Inka teeyaledu.|Our first photo. Not taken yet.]]",
     emptyQuote: "But sometimes meeting is important",

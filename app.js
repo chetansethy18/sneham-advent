@@ -24,7 +24,7 @@ const dateOf = (d) => (d.date ? new Date(d.date[0], d.date[1], d.date[2]) : open
 const isOpen = (day) => (PREVIEW && !params.get("date")) || now() >= dateOf(findDay(day));
 
 const KEY = "sneham_v1";
-const state = Object.assign({ done: {}, answers: {}, plan: null, sealed: false }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const state = Object.assign({ done: {}, answers: {}, sent: {}, plan: null, sealed: false }, JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(state));
 
 function toast(html, ms = 2600) {
@@ -139,8 +139,10 @@ function openDay(day) {
       <div class="qod">
         <label>💭 ${tx("[[Ee roju prashna|Today's question]]")}</label>
         <small>${esc(d.question)}</small>
-        <textarea rows="3" id="ans" placeholder="Take your time. Only you can see this…">${esc(state.answers[day] || "")}</textarea>
+        <textarea rows="3" id="ans" placeholder="Take your time…">${esc(state.answers[day] || "")}</textarea>
         <div class="saved" id="savedNote"></div>
+        <p class="privacy">🔒 ${tx("[[Idi nee phone lone save avutundi.|This saves only on your phone.]]")} Santa can't see it, unless you choose to send it.</p>
+        <div class="send-row"><button class="btn ghost" id="sendBtn" type="button">💌 Send to Santa</button><span id="sendNote"></span></div>
       </div>
       ${d.teaser ? `<p class="teaser">${tx(d.teaser)}</p>` : ""}
     </div>`;
@@ -157,10 +159,31 @@ function openDay(day) {
   document.body.style.overflow = "hidden";
   $(".sheet").scrollTop = 0;
   const ta = $("#ans");
-  if (ta) ta.addEventListener("input", () => {
-    state.answers[day] = ta.value; save();
-    $("#savedNote").textContent = "saved on your phone ✓";
-  });
+  if (ta) {
+    const btn = $("#sendBtn"), note = $("#sendNote");
+    const sync = () => {
+      const v = ta.value.trim(), sent = state.sent[day];
+      btn.disabled = !v || sent === v;
+      btn.textContent = sent && sent === v ? "Sent to Santa ✓" : sent ? "💌 Send the update" : "💌 Send to Santa";
+    };
+    sync();
+    ta.addEventListener("input", () => {
+      state.answers[day] = ta.value; save();
+      $("#savedNote").textContent = "saved on your phone ✓"; note.textContent = ""; sync();
+    });
+    btn.onclick = async () => {
+      const v = ta.value.trim(); if (!v) return;
+      btn.disabled = true; btn.textContent = "Sending…";
+      try {
+        const r = await fetch("/api/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ day, question: d.question, answer: v }) });
+        if (!r.ok) throw 0;
+        state.sent[day] = v; save(); sync();
+        note.innerHTML = tx("[[Santa ki cheri poyindi. Thank you.|It reached Santa. Thank you.]]") + " 💌";
+      } catch (e) {
+        sync(); note.textContent = "Couldn't send right now. It's still saved on your phone, try again later.";
+      }
+    };
+  }
   requestAnimationFrame(() => GAMES[d.game]($("#stage"), d, done));
 }
 function closeModal() {
@@ -377,7 +400,7 @@ GAMES.puzzle = async (stage, d, done) => {
 GAMES.reveal = async (stage, d, done) => {
   const sp = await loadImg(PHOTOS.santa);
   const answers = DAYS.filter((x) => x.question && (state.answers[x.day] || "").trim())
-    .map((x) => `<div class="a"><small>Dec ${x.day} · ${esc(x.question)}</small>${esc(state.answers[x.day])}</div>`).join("");
+    .map((x) => `<div class="a"><small>Dec ${x.day} · ${esc(x.question)}${state.sent[x.day] ? " · 💌 sent to Santa" : " · 🔒 kept for you"}</small>${esc(state.answers[x.day])}</div>`).join("");
   const wa = CONFIG.whatsapp ? `<p class="center mt"><a class="btn" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("Deal 🤜 — Merry Christmas, Santa!")}" target="_blank" rel="noopener">Reply to Santa on WhatsApp</a></p>` : "";
   const body = `
     <p class="center" style="font-family:Caveat,cursive;font-size:1.4rem">Your Secret Santa is…</p>

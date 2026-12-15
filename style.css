@@ -337,3 +337,10 @@ textarea:focus,input:focus{outline:none;border-color:var(--pink)}
 .gate-card input{text-align:center;font-size:1.1rem}
 .gate-msg{min-height:1.4em;margin-top:10px;color:var(--deep);font-weight:600}
 .gate-hint{font-size:.85rem;color:var(--muted)}
+
+/* send to santa */
+.privacy{font-size:.82rem;color:var(--muted);margin-top:6px}
+.send-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.send-row .btn{padding:9px 16px;font-size:.92rem;border:2px solid var(--pink);box-shadow:none}
+.send-row .btn:disabled{opacity:.6;cursor:default}
+#sendNote{font-size:.88rem;color:#3c6e5a}
