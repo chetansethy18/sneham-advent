@@ -271,7 +271,7 @@ GAMES.baazigar = (stage, d, done) => {
 GAMES.mirror = (stage, d, done) => {
   stage.innerHTML = `<div class="mirror ${done ? "clear" : ""}" id="mir">
     ${d.labels.map(([a, b], i) => `<button class="label ${done ? "flipped" : ""}" style="--rot:${(i % 2 ? 1 : -1) * (2 + i)}deg" data-b="${esc(b)}">${done ? esc(b) : esc(a)}</button>`).join("")}
-    <div class="truth">${tx(d.mirrorTruth)}</div></div>
+    <div class="truth"><img src="${PHOTOS.mirror}" alt="" onerror="this.remove()"><span>${tx(d.mirrorTruth)}</span></div></div>
     <p class="center mt" style="color:var(--muted);font-size:.9rem">Tap every label on the mirror</p>`;
   if (done) return;
   let n = 0;

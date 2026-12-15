@@ -21,14 +21,14 @@ const CONFIG = {
 const PHOTOS = {
   convocation: "photos/convocation.jpg",   // Memory Frame (unlocks piece by piece, Dec 19–24)
   puzzle: "photos/puzzle.jpg",             // Dec 24 puzzle (her best photo, square works best)
-  santa: "photos/santa.jpg",               // Dec 25 reveal (your photo, or the two of you at convocation)
+  santa: "photos/santa.jpg",               // Dec 25 reveal (optional: add your own photo with this name)
+  mirror: "photos/minime.jpg",             // Dec 21: appears inside the mirror
+  techgenius: "photos/techgenius.jpg",     // Dec 19 after-note
+  wall: "photos/wall.jpg",                 // Dec 20 after-note
   gallery: [
-    { src: "photos/her1.jpg", cap: "[[Ee navvu ki copyright undali.|This smile should have a copyright.]]" },
-    { src: "photos/her2.jpg", cap: "Einstein hair, Einstein birthday. [[Coincidence? Kaadu.|Coincidence? No.]]" },
-    { src: "photos/her3.jpg", cap: "[[Ee photo lo nuvvu chaala prashantham ga unnav.|You look so at peace in this one.]]" },
-    { src: "photos/convo1.jpg", cap: "DIAT. [[Rendu samvatsaralu, oke campus.|Two years, same campus.]]" },
-    { src: "photos/convo2.jpg", cap: "Convocation. [[Konni nimishalu. Chaala gurthu.|A few minutes. Long memory.]]" },
-    { src: "photos/her4.jpg", cap: "[[Main character. Anthe.|Main character. That's it.]]" },
+    { src: "photos/minime.jpg", cap: "Little Me… Big Drama! [[Main character. Anthe.|Main character. That's it.]]" },
+    { src: "photos/techgenius.jpg", cap: "Future CEO. [[Idi already decide ayipoyindi.|That's already decided.]]" },
+    { src: "photos/convocation.jpg", cap: "DIAT. [[Degree chetilo, navvu mukham meeda.|Degree in hand, smile on face.]]" },
   ],
 };
 
@@ -82,7 +82,10 @@ const DAYS = [
     after: `
       <p>[[Chinna chinna vishayalu gurthupettukovadam naa alavatu.|Remembering small things is a habit of mine.]]</p>
       <p>[[Kaani nee vishayam lo, adi chaala easy ga jarigindi.|But with you, it happened without any effort.]]</p>
-      <p>You don't need the whole world to notice you. [[Okkaru sarigga chuste chaalu.|One person seeing you properly is enough.]]</p>`,
+      <p>You don't need the whole world to notice you. [[Okkaru sarigga chuste chaalu.|One person seeing you properly is enough.]]</p>
+      <figure class="inline-photo"><img src="photos/techgenius.jpg" alt="Little Tech Genius" loading="lazy"><figcaption>Little Tech Genius 👑</figcaption></figure>
+      <p>One more thing I noticed: that little genius already has a checklist. Build Cool AI ✓ Learn More ✓ Travel the World ✓ Be Happy ✓</p>
+      <p>[[Modati moodu nee pani. Aa chivari checkbox eppudu tick lo undela chudatam, naa pani.|The first three are your job. Keeping that last checkbox ticked forever is mine.]]</p>`,
     clue: "Santa was on the same campus as you for two whole years and never once said hi.",
     question: "What's one thing about you that people never notice, but you wish they did?",
     teaser: "[[Repu: nuvvu eppudu odipovu ani annav kada. Chuddam.|Tomorrow: you said you never lose, right? Let's see.]]",
@@ -104,9 +107,12 @@ const DAYS = [
       {{Haarne se darr nahi lagtha sahab}}
       {{Haarkar jithne vaale ko baazigar kehthe hain}}
       <p>You said it, and then you lived it. [[Mundu padinaa, malli lechav. Adhe nuvvu.|Even if you fell first, you got back up. That's you.]]</p>
-      <p>Life will throw harder rounds than this one. [[Prathi round lo, nenu nee side untanu.|In every round, I'll be on your side.]]</p>`,
+      <p>Life will throw harder rounds than this one. [[Prathi round lo, nenu nee side untanu.|In every round, I'll be on your side.]]</p>
+      <figure class="inline-photo wide"><img src="photos/wall.jpg" alt="If you knew you could not fail, what would you want to do?" loading="lazy"></figure>
+      <p>You've already proved you don't lose. So this wall's question is really for you.</p>
+      <p>[[Jawabu tondaraga ivvaku. Roju antha aalochinchu.|Don't answer quickly. Think about it all day.]]</p>`,
     clue: "Santa lives in a city where the sea wakes up before everyone else.",
-    question: "What's one fight you're quietly winning right now that nobody knows about?",
+    question: "If you knew you could not fail, what would you want to do?",
     teaser: "[[Repu: oka addam. Andulo nijamaina nuvvu.|Tomorrow: a mirror. And the real you inside it.]]",
   },
   {
