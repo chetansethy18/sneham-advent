@@ -2,7 +2,7 @@
    Not real security — anyone reading the code can find the answer. */
 (function () {
   const KEY = "sneham_gate";
-  const ANSWERS = ["baludu", "balludu", "baaludu", "baludu😄"]; // accepted spellings
+  const ANSWERS = ["baludu", "balludu", "baaludu", "ammayi", "ammai", "ammaayi"]; // accepted spellings
   const params = new URLSearchParams(location.search);
   const gate = document.getElementById("gate");
   if (localStorage.getItem(KEY) === "1" || params.get("preview") === CONFIG.previewKey) return;
