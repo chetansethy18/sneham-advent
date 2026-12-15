@@ -16,6 +16,22 @@
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
 
+<!-- GATE: only she knows the answer -->
+<div class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <div class="gate-icon">🔐</div>
+    <p class="gate-kicker">Before the doors open…</p>
+    <h2>Complete the line</h2>
+    <p class="gate-q">"Chetan manchi <span class="blank">______</span>"</p>
+    <form id="gateForm" autocomplete="off">
+      <input type="text" id="gateInput" placeholder="type the missing word" aria-label="Missing word" autocapitalize="off" spellcheck="false" />
+      <button class="btn" type="submit">Open ✨</button>
+    </form>
+    <p class="gate-msg" id="gateMsg"></p>
+    <p class="gate-hint">Hint: you wrote it in Telugu on 12 Dec 🙂</p>
+  </div>
+</div>
+
 <button id="musicBtn" class="music" aria-label="Play soft music">♪ <span>music</span></button>
 
 <main>
@@ -68,6 +84,9 @@
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script src="content.js"></script>
+<script src="gate.js"></script>
 <script src="app.js"></script>
+<!-- Vercel Web Analytics (enable it in the Vercel dashboard → Analytics) -->
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>

@@ -52,12 +52,13 @@ document.addEventListener("keydown", (e) => {
 function renderHome() {
   $("#heroLine").innerHTML = `<span class="bubble her" id="heroBubble"><span class="txt"></span><span class="meta">— you, 12 Dec ✓✓</span></span>
     <span class="hero-reply" style="display:block;margin-top:16px;opacity:0;transition:opacity 1.2s">${tx(HOME.heroLine)}</span>`;
-  (function type(i = 0) {
+  const type = (i = 0) => {
     const b = $("#heroBubble"), q = HOME.heroQuote;
     b.querySelector(".txt").textContent = q.slice(0, i);
     if (i < q.length) setTimeout(() => type(i + 1), 38);
     else { b.classList.add("typed"); setTimeout(() => ($(".hero-reply").style.opacity = 1), 500); }
-  })();
+  };
+  if (window.GATE_PENDING) addEventListener("gateopen", () => setTimeout(type, 700), { once: true }); else type();
   $("#intro").innerHTML = tx(HOME.intro);
   $("#doorsTitle").innerHTML = tx(HOME.doorsTitle);
   $("#frameTitle").innerHTML = tx(HOME.frameTitle);
