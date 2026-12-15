@@ -106,10 +106,14 @@ async function renderFrame() {
 }
 
 async function renderGallery() {
-  const items = await Promise.all(PHOTOS.gallery.map(async (g, i) => {
+  const items = await Promise.all(PHOTOS.gallery.map(async (g) => {
+    if (g.unlock && !state.done[g.unlock]) {
+      // locked: the photo isn't even loaded until its day is done
+      return `<figure class="polaroid locked-ph"><div class="ph"><span>🔒</span><small>${g.label || "Dec " + g.unlock}</small></div>
+        <p>${tx("[[Ee photo aa roju thalupu tho terustundi.|This photo unlocks with that day's door.]]")}</p></figure>`;
+    }
     const ok = await loadImg(g.src);
-    const emo = ["🌸", "🧠", "☁️", "🎓", "📜", "👑"][i % 6];
-    return `<figure class="polaroid"><div class="ph">${ok ? `<img src="${ok}" alt="" loading="lazy">` : emo}</div><p>${tx(g.cap)}</p></figure>`;
+    return `<figure class="polaroid new-ph"><div class="ph">${ok ? `<img src="${ok}" alt="" loading="lazy">` : "🌸"}</div><p>${tx(g.cap)}</p></figure>`;
   }));
   $("#gallery").innerHTML = items.join("");
 }
@@ -206,7 +210,7 @@ function complete(day) {
     confetti(day === 25 ? 220 : 90);
     if (day <= 24) toast(tx("[[Memory Frame lo oka kotha mukka!|A new piece in your Memory Frame!]]") + " 🧩", 3200);
   }
-  renderDoors(); renderFrame();
+  renderDoors(); renderFrame(); renderGallery();
 }
 
 /* ================= games ================= */

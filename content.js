@@ -25,12 +25,14 @@ const PHOTOS = {
   mirror: "photos/minime.jpg",             // Dec 21: appears inside the mirror
   techgenius: "photos/techgenius.jpg",     // Dec 19 after-note
   wall: "photos/wall.jpg",                 // Dec 20 after-note
+  // Each photo stays locked until its day's door is completed (unlock = day number)
   gallery: [
-    { src: "photos/minime.jpg", cap: "Little Me… Big Drama! [[Main character. Anthe.|Main character. That's it.]]" },
-    { src: "photos/techgenius.jpg", cap: "Future CEO. [[Idi already decide ayipoyindi.|That's already decided.]]" },
-    { src: "photos/convocation.jpg", cap: "DIAT. [[Degree chetilo, navvu mukham meeda.|Degree in hand, smile on face.]]" },
-  ],
-};
+    { src: "photos/techgenius.jpg", unlock: 19, cap: "Future CEO. [[Idi already decide ayipoyindi.|That's already decided.]]" },
+    { src: "photos/wall.jpg", unlock: 20, cap: "[[Odipovadam ane maate ledu.|Losing isn't even an option.]]" },
+    { src: "photos/minime.jpg", unlock: 21, cap: "Little Me… Big Drama! [[Main character. Anthe.|Main character. That's it.]]" },
+    { src: "photos/convocation.jpg", unlock: 24, cap: "DIAT. [[Degree chetilo, navvu mukham meeda.|Degree in hand, smile on face.]]" },
+    { src: "photos/star.jpg", unlock: 101, label: "Jan 1", cap: "The Star. [[Ee samvatsaram nee di.|This year is yours.]] 🌟" },
+  ],};
 
 /* ---------- HOME PAGE ---------- */
 const HOME = {
