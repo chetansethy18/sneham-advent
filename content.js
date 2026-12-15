@@ -267,26 +267,26 @@ const DAYS = [
   },
 ];
 
-/* ---------- BONUS DOOR: opens on her birthday ---------- */
+/* ---------- BONUS DOOR: opens on New Year's Day ---------- */
 const BONUS = {
-  day: 314, date: [2027, 2, 14],          // 14 March 2027 (month is 0-based: 2 = March)
-  label: "14", mon: "Mar", game: "star", icon: "🌟",
+  day: 101, date: [2027, 0, 1],           // 1 Jan 2027 (month is 0-based: 0 = January)
+  label: "1", mon: "Jan", game: "star", icon: "🌟",
   title: "The Star",
-  te: "[[Nee puttina roju|Your birthday]]",
-  dateLabel: "March 14 · Happy Birthday 🎂",
-  lockedNote: "[[Nee puttina roju terustundi.|Opens on your birthday.]]",
+  te: "[[Kotha samvatsaram, kotha card|New year, new card]]",
+  dateLabel: "January 1 · Happy New Year 🎆",
+  lockedNote: "[[Kotha samvatsaram roju terustundi.|Opens on New Year's Day.]]",
   photo: "photos/star.jpg",
   letter: `
-    <p>Happy Birthday, Prerana. 🎂 Same day as Einstein, same day as Pi. [[Universe ki kooda nee meeda ishtam.|Even the universe has a soft spot for you.]]</p>
+    <p>Happy New Year, Prerana. 🎆 [[Kotha samvatsaram, kotha pages.|A new year, fresh pages.]]</p>
     <p>Back in December, you made a promise:</p>
     {{Next march thak baddie ban jaungi dekh nah}}
-    <p>[[Ee roju nee kosam oka card teesanu.|Today I drew a card for you.]] Tap it.</p>`,
+    <p>March is just around the corner now. [[Ee samvatsaram modati roju, nee kosam oka card teesanu.|On the first day of this year, I drew a card for you.]] Tap it.</p>`,
   after: `
-    {{me:Baddie ho ya na ho, March mein tum star hi ho. Yeh card proof hai. ⭐}}
-    <p>XVII, The Star: hope, healing, and dreams coming true at the right time.</p>
+    {{me:Baddie ho ya na ho, March mein tum star hi rahogi. Yeh card proof hai. ⭐}}
+    <p>XVII, The Star: hope, healing, and dreams coming true at the right time. The best card to start a year with.</p>
     <p>A star doesn't shine because it changed for someone. [[Adi alaane puttindi, merise kosam.|It was born that way, to shine.]]</p>
     <p>Look at the books beside her: Dream Big, Learn Always, Build, Be Happy. Your checklist from December, still there. [[Ee samvatsaram anni tick avvali.|This year, may every one of them get ticked.]]</p>
     <p>And that winding road up to the castle? [[Daari podavuga undochu. Kaani nuvvu ontariga nadavavu.|The road may be long. But you won't walk it alone.]]</p>
-    <p>[[Puttina roju shubhakankshalu, Prerana.|Happy birthday, Prerana.]] 🌟</p>`,
+    <p>[[Nuthana samvatsara shubhakankshalu, Prerana.|Happy New Year, Prerana.]] 🌟</p>`,
   question: "This year, if you knew you could not fail, what's the first thing you'd start?",
 };

@@ -84,7 +84,7 @@ function renderDoors() {
     if (!isOpen(day)) {
       b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
       const d = findDay(day);
-      toast(d.lockedNote ? tx(d.lockedNote) + " 🎂" : tx(HOME.lockedMsg) + ` · Dec ${day}`);
+      toast(d.lockedNote ? tx(d.lockedNote) + " 🎆" : tx(HOME.lockedMsg) + ` · Dec ${day}`);
       return;
     }
     openDay(day);

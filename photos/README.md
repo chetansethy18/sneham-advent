@@ -7,7 +7,7 @@
 | `techgenius.jpg` | Dec 19 after-note · Gallery |
 | `convocation.jpg` | Memory Frame (piece by piece, Dec 19–24) · Gallery |
 | `wall.jpg` | Dec 20 after-note (today's question) |
-| `star.jpg` | Bonus door, 14 March (The Star card) |
+| `star.jpg` | Bonus door, 1 January (The Star card) |
 | `santa.jpg` | Optional: Dec 25 reveal. If missing, shows 🎅 |
 
 Captions and paths are in `content.js` → `PHOTOS`.
