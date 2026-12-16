@@ -31,6 +31,7 @@ const PHOTOS = {
     { src: "photos/wall.jpg", unlock: 20, cap: "[[Odipovadam ane maate ledu.|Losing isn't even an option.]]" },
     { src: "photos/minime.jpg", unlock: 21, cap: "Little Me… Big Drama! [[Main character. Anthe.|Main character. That's it.]]" },
     { src: "photos/convocation.jpg", unlock: 24, cap: "DIAT. [[Degree chetilo, navvu mukham meeda.|Degree in hand, smile on face.]]" },
+    { src: "photos/stickers.jpg", unlock: 25, cap: "[[Nee badges. Anni nijame.|Your badges. Every one is true.]] 🏅" },
     { src: "photos/star.jpg", unlock: 101, label: "Jan 1", cap: "The Star. [[Ee samvatsaram nee di.|This year is yours.]] 🌟" },
   ],};
 
@@ -90,22 +91,34 @@ const DAYS = [
       <p>[[Modati moodu nee pani. Aa chivari checkbox eppudu tick lo undela chudatam, naa pani.|The first three are your job. Keeping that last checkbox ticked forever is mine.]]</p>`,
     clue: "Santa was on the same campus as you for two whole years and never once said hi.",
     question: "What's one thing about you that people never notice, but you wish they did?",
-    teaser: "[[Repu: nuvvu eppudu odipovu ani annav kada. Chuddam.|Tomorrow: you said you never lose, right? Let's see.]]",
+    teaser: "[[Repu: nuvvu adugu, nenu cheptha. Telugu lo.|Tomorrow: you ask, I answer. In Telugu.]]",
   },
   {
-    day: 20, game: "baazigar", icon: "⭐",
-    title: "Baazigar",
-    te: "[[Nuvvu odipovu kada?|You never lose, right?]]",
+    day: 20, game: "qa", icon: "🎡",
+    title: "Sawaal Jawaab",
+    te: "[[Nuvvu adugu, nenu cheptha|You ask, I answer]]",
     letter: `
-      <p>You threw down a challenge once:</p>
-      {{Aur main kabhi nahi haarthi sir}}
-      <p>[[Sare. Ikkada Santa score undi. Daanni kottu.|Fine. Santa's score is right here. Beat it.]]</p>
-      <p>Tap the stars before they vanish. And since you set the rules yourself:</p>
+      <p>Remember our Telugu rapid fire? You gave marks like a strict teacher:</p>
       {{Correct answer 50 points}}
-      <p>[[Prathi star ki 50 points. 20 seconds.|50 points for every star. 20 seconds.]]</p>`,
+      <p>Today the chair flips. [[Nuvvu adugu, nenu cheptha. Anni Telugu lone.|You ask, I answer. All in Telugu.]]</p>
+      <p>Spin the wheel. Five questions. Santa can't skip a single one.</p>
+      {{Aur main kabhi nahi haarthi sir}}
+      <p>[[Chuddam, ee roju evaru siggu padataro.|Let's see who blushes first today.]] 😄</p>`,
     startQuote: "Dekhthe hain kaun haar maanega",
+    qa: [
+      { q: "[[Nannu first time chusinappudu em anukunnav?|What did you think when you first saw me?]]",
+        a: "[[\"Ee ammayi navvu chala dangerous\" anukunna.|I thought, \"this girl's smile is dangerous.\"]] 😄" },
+      { q: "[[Naalo neeku em nachindi?|What do you like about me?]]",
+        a: "[[Nee bindaas maatalu. Inka nee buggalu, kaani adi secret.|Your fearless talk. And your cheeks, but that's a secret.]] 🤫" },
+      { q: "[[Nenu ghost aithe em chestav?|What will you do if I go ghost?]]",
+        a: "[[Tantrik ga maari nee venakale vasta. Raj kachori tho.|I'll turn tantrik and come after you. With raj kachori.]] 👻" },
+      { q: "[[Nuvvu nannu miss avuthunnava?|Are you missing me?]]",
+        a: "[[Ledu ani cheppali anukunna. Kaani nenu abaddham cheppanu kada.|I wanted to say no. But I don't lie, remember?]] 😌" },
+      { q: "[[Mana friendship lo boss evaru?|Who's the boss in our friendship?]]",
+        a: "[[Nuvve. Nenu just Santa ni.|You. I'm just Santa.]] 👑" },
+    ],
     after: `
-      <p>You said this before the game even started:</p>
+      <p>Five questions, zero skips. And you? You'd already told me how you play:</p>
       {{Haarne se darr nahi lagtha sahab}}
       {{Haarkar jithne vaale ko baazigar kehthe hain}}
       <p>You said it, and then you lived it. [[Mundu padinaa, malli lechav. Adhe nuvvu.|Even if you fell first, you got back up. That's you.]]</p>
@@ -149,19 +162,23 @@ const DAYS = [
     teaser: "[[Repu: nee aalochanalu naaku ivvu.|Tomorrow: hand your thoughts to me.]]",
   },
   {
-    day: 22, game: "lanterns", icon: "🏮",
+    day: 22, game: "pop", icon: "🫧",
     title: "Lagaam",
     te: "[[Aalochanalu naaku ivvu|Give me the reins]]",
     letter: `
       {{Main nah kisise nahi darthi thoda overthink karlethi hoon par darthi nahi hoon}}
       {{So chill}}
       <p>I believe you. [[Kaani bharam okkarave mosukovaali ani ledu.|But nobody said you have to carry the weight alone.]]</p>
-      <p>Write down whatever keeps running in your head. Each thought becomes a lantern. Then let it go, slowly.</p>`,
-    suggestions: [
-      "And misunderstandings ke wje se mujhe dosthon ko nahi Khoni hain",
-      "What if I'm not enough?",
-      "What if the right person never comes?",
-      "Bohoth kuch chal raha hain",
+      <p>Those thoughts are floating up again. Pop them before they fill your head. Stuck? Hit <b>🪢 Lagaam</b> and hand them to me, they'll slow down.</p>`,
+    bubbles: [
+      ["Seen karke reply kyu nahi kiya?", "Busy tha, bas 🙂"],
+      ["Maine kuch galat bola kya?", "Bilkul nahi"],
+      ["Woh naraz hai kya?", "Nahi. Pucho, seedha 😊"],
+      ["And misunderstandings ke wje se mujhe dosthon ko nahi Khoni hain", "Nahi khoyegi. Promise 🤜"],
+      ["Bohoth kuch chal raha hain", "Ek ek karke. Saath mein"],
+      ["Main kaafi hoon kya?", "Zyada se zyada ✨"],
+      ["Agar koi nahi aaya toh?", "Aa gaya na. Dost ban ke"],
+      ["Overthinking again…", "Lagaam mere paas hai 🪢"],
     ],
     after: `
       <p>[[Lagaam ivvamani adiganu. Nuvvu icchav. Thank you.|I asked for the reins. You handed them over. Thank you.]]</p>
@@ -245,6 +262,12 @@ const DAYS = [
       <p>You once told me:</p>
       {{Bade ache baath kar lethe ho tum}}
       {{me:[[Maatalu sulabham. Kalisi nadavadam asalu pani.|Talking is easy. Walking along together is the real thing.]]}}`,
+    badgesTitle: "🏅 [[Nee badges|Your badges]]",
+    badgesPhoto: "photos/stickers.jpg",
+    badgesCaption: `
+      <p>[[Prathi badge nuvvu sampadinchinde.|Every badge here, you earned yourself.]]</p>
+      <p>Graduate ✓ Dream Big, Build Bigger ✓ AI ✓ Forever Student ✓ Explore More ✓ Learn, Grow, Achieve ✓ Kind Heart ✓</p>
+      <p>And the one in the corner, hands folded? [[Adi nenu. Ee site nuvvu open chesinappudu naa mukham.|That's me. My face when you opened this site.]] 🙏😄</p>`,
     answersIntro: `
       {{Mujhe kisike baare main janana hain toh main usse se hee poochthi hoon}}
       <p>Then here's the deal. These are the answers you wrote this week. The ones you kept for yourself stay on your phone, and I can't read those. The ones you sent, I've read slowly, more than once.</p>

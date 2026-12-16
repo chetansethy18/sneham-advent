@@ -188,7 +188,7 @@ function openDay(day) {
       }
     };
   }
-  requestAnimationFrame(() => GAMES[d.game]($("#stage"), d, done));
+  setTimeout(() => GAMES[d.game]($("#stage"), d, done), 30);
 }
 function closeModal() {
   $("#modal").classList.remove("open"); $("#modal").setAttribute("aria-hidden", "true");
@@ -255,49 +255,54 @@ GAMES.notebook = (stage, d, done) => {
   });
 };
 
-/* Dec 20: Baazigar star game */
-GAMES.baazigar = (stage, d, done) => {
-  const SANTA = 15, P = 50;
-  let attempt = 0, score = 0, timer, spawn, left = 20;
+/* Dec 20: spin the wheel, 5 Telugu questions */
+GAMES.qa = (stage, d, done) => {
+  const N = d.qa.length, seg = 360 / N;
+  const cols = ["#f4b6c2", "#fbe3e6", "#f9d4c2", "#cfe8dc", "#fff0dc"];
+  const grad = d.qa.map((_, i) => `${cols[i % cols.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(",");
   stage.innerHTML = `
-    <div class="hud"><span class="you">You: <b id="sc">0</b></span><span>⏱ <b id="tm">20</b>s</span><span>Santa: <b>${SANTA * P}</b></span></div>
-    <div class="arena" id="arena"><div class="overlay" id="ov">
-      <div style="font-size:2.4rem">⭐</div>
-      ${tx("{{" + d.startQuote + "}}")}<p><b>${done ? "Rematch?" : "Ready, Baazigar?"}</b></p>
-      <button class="btn" id="go">${done ? "Play again" : "Start"}</button></div></div>`;
-  const arena = $("#arena", stage);
-  const end = () => {
-    clearInterval(timer); clearInterval(spawn); arena.querySelectorAll(".star").forEach((s) => s.remove());
-    const won = score > SANTA;
-    const ov = document.createElement("div"); ov.className = "overlay";
-    if (won) {
-      ov.innerHTML = `<div style="font-size:2.6rem">🏆</div><p><b>${score * P} vs ${SANTA * P}. Santa lost.</b></p>
-        <p>${attempt === 1 ? tx("[[Round 2 kooda avasaram padaledu. Sare, oppukuntanu.|You didn't even need a round 2. Fine, I accept.]]") : tx("[[Odipoyi gelichav. Asalaina Baazigar.|Lost first, won after. A true Baazigar.]]")}</p>`;
-      arena.appendChild(ov); complete(d.day);
-    } else {
-      ov.innerHTML = `<div style="font-size:2.4rem">😏</div><p><b>${score * P} vs ${SANTA * P}</b></p>
-        <p>"Main kabhi nahi haarti"…? ${tx("[[Inko round. Nenu wait chestanu.|One more round. I'll wait.]]")}</p>
-        <button class="btn" id="go2">Baazigar mode →</button>`;
-      arena.appendChild(ov); $("#go2", ov).onclick = () => { ov.remove(); start(); };
-    }
-  };
-  const start = () => {
-    attempt++; score = 0; left = 20; $("#sc", stage).textContent = 0; $("#tm", stage).textContent = 20;
-    const life = attempt === 1 ? 800 : 1500, every = attempt === 1 ? 850 : 520, pts = attempt >= 3 ? 2 : 1;
-    const put = () => {
-      const s = document.createElement("button"); s.className = "star"; s.setAttribute("aria-label", "star");
-      s.textContent = Math.random() < 0.2 ? "💖" : "⭐";
-      if (attempt > 1) s.style.fontSize = "2.6rem";
-      const W = arena.clientWidth - 60, H = arena.clientHeight - 60;
-      s.style.left = Math.random() * W + "px"; s.style.top = Math.random() * H + "px";
-      s.onpointerdown = (e) => { e.preventDefault(); score += pts; $("#sc", stage).textContent = score * P; s.remove(); };
-      arena.appendChild(s); setTimeout(() => s.remove(), life);
+    ${tx("{{" + d.startQuote + "}}")}
+    <div class="wheel-wrap">
+      <div class="pointer">▼</div>
+      <div class="wheel" id="wheel" style="background:conic-gradient(${grad})">
+        ${d.qa.map((_, i) => `<span class="wnum" style="transform:rotate(${i * seg + seg / 2}deg)">${i + 1}</span>`).join("")}
+        <div class="hub">❓</div>
+      </div>
+    </div>
+    <p class="center mt"><button class="btn" id="spin">${done ? "Read again" : "Spin 🎡"}</button> <span id="left" class="qa-left"></span></p>
+    <div class="chat" id="chat"></div>`;
+  const chat = $("#chat", stage), wheel = $("#wheel", stage), btn = $("#spin", stage), left = $("#left", stage);
+  let asked = [], rot = 0, busy = false;
+  const show = (i, instant) => {
+    chat.insertAdjacentHTML("beforeend", `<div class="qa-q">${tx("{{" + d.qa[i].q + "}}")}</div>`);
+    chat.lastElementChild.querySelector(".meta").textContent = "— you";
+    const ans = () => {
+      chat.insertAdjacentHTML("beforeend", `<div class="qa-a">${tx("{{me:" + d.qa[i].a + "}}")}</div>`);
+      chat.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
-    put(); spawn = setInterval(put, every);
-    timer = setInterval(() => { left--; $("#tm", stage).textContent = left; if (left <= 0) end(); }, 1000);
+    if (instant) return ans();
+    chat.insertAdjacentHTML("beforeend", `<div class="typing" id="typing"><span></span><span></span><span></span></div>`);
+    chat.lastElementChild.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(() => { $("#typing", stage)?.remove(); ans(); }, 1400);
   };
-  $("#go", stage).onclick = () => { $("#ov", stage).remove(); start(); };
-  GAMES._cleanup = () => { clearInterval(timer); clearInterval(spawn); };
+  const upd = () => (left.textContent = asked.length < N ? `${N - asked.length} left` : "");
+  if (done) { d.qa.forEach((_, i) => show(i, true)); btn.remove(); return; }
+  upd();
+  btn.onclick = () => {
+    if (busy || asked.length >= N) return;
+    busy = true; btn.disabled = true;
+    const remaining = d.qa.map((_, i) => i).filter((i) => !asked.includes(i));
+    const pick = remaining[Math.floor(Math.random() * remaining.length)];
+    // land the pointer (top) on segment `pick`
+    const target = 360 - (pick * seg + seg / 2);
+    rot += 1440 + ((target - (rot % 360)) + 360) % 360;
+    wheel.style.transform = `rotate(${rot}deg)`;
+    setTimeout(() => {
+      asked.push(pick); show(pick); upd(); busy = false;
+      if (asked.length < N) { btn.disabled = false; btn.textContent = "Spin again 🎡"; }
+      else { btn.remove(); setTimeout(() => complete(d.day), 2600); }
+    }, 3200);
+  };
 };
 
 /* Dec 21: mirror */
@@ -315,37 +320,57 @@ GAMES.mirror = (stage, d, done) => {
   });
 };
 
-/* Dec 22: lanterns */
-GAMES.lanterns = (stage, d, done) => {
+/* Dec 22: Overthinking Pop */
+GAMES.pop = (stage, d, done) => {
+  const TIME = 30;
   stage.innerHTML = `
-    <div class="sky" id="sky"><div class="placeholder" id="ph">${done ? "The sky is lighter now. 🌙" : "Write a thought below. It'll become a lantern."}</div></div>
-    <div class="add-row"><input type="text" id="worry" maxlength="70" placeholder="Something on your mind…"><button class="btn" id="add">Light</button></div>
-    <div class="chips">${d.suggestions.map((s) => `<button class="chip">${esc(s)}</button>`).join("")}</div>
-    <p class="center mt"><button class="btn ghost" id="all">Let them all go 🕊️</button></p>
-    <p class="center" style="color:var(--muted);font-size:.85rem;margin-top:8px">Nothing you write here is saved anywhere.</p>`;
-  const sky = $("#sky", stage); let count = 0, released = 0;
-  const add = (text) => {
-    text = text.trim(); if (!text) return;
-    if (sky.querySelectorAll(".lantern:not(.fly)").length >= 5) { toast("Let a few go first 🏮"); return; }
-    $("#ph", stage).style.display = "none";
-    const l = document.createElement("button"); l.className = "lantern"; l.textContent = text;
-    l.style.left = (8 + ((count++ * 19) % 72)) + "%";
-    l.style.setProperty("--dx", (Math.random() * 80 - 40) + "px"); l.style.setProperty("--dr", (Math.random() * 16 - 8) + "deg");
-    l.onclick = () => release(l); sky.appendChild(l);
+    <div class="hud"><span>🫧 Popped: <b id="pp">0</b></span><span>⏱ <b id="pt">${TIME}</b>s</span><span>🧠 <b id="pm">0</b>%</span></div>
+    <div class="meter"><div class="meter-fill" id="mf"></div></div>
+    <div class="pop-arena" id="pa"><div class="overlay" id="pov">
+      <div style="font-size:2.4rem">🧠</div>
+      <p><b>${done ? "Play again?" : "Your head, right now."}</b></p>
+      <p style="font-size:.9rem">Pop the overthinking before it fills up.</p>
+      <button class="btn" id="pgo">${done ? "Again" : "Start"}</button></div></div>
+    <p class="center mt"><button class="btn ghost" id="lagaam" disabled>🪢 Lagaam (use once)</button></p>`;
+  const A = $("#pa", stage); let popped = 0, meter = 0, t = TIME, slow = 1, timers = [];
+  const setMeter = (v) => { meter = Math.max(0, Math.min(100, v)); $("#pm", stage).textContent = meter; $("#mf", stage).style.width = meter + "%"; };
+  const spawn = () => {
+    const [q, a] = d.bubbles[Math.floor(Math.random() * d.bubbles.length)];
+    const b = document.createElement("button"); b.className = "thought"; b.textContent = q;
+    b.style.left = 4 + Math.random() * 56 + "%";
+    const dur = (5200 + Math.random() * 1800) * slow;
+    b.style.animationDuration = dur + "ms";
+    b.onpointerdown = (e) => {
+      e.preventDefault(); if (b.classList.contains("popped")) return;
+      b.classList.add("popped"); b.textContent = a; popped++; $("#pp", stage).textContent = popped;
+      setMeter(meter - 4); setTimeout(() => b.remove(), 1100);
+    };
+    b.addEventListener("animationend", () => { if (!b.classList.contains("popped")) { setMeter(meter + 12); b.remove(); } });
+    A.appendChild(b);
   };
-  const release = (l) => {
-    if (l.classList.contains("fly")) return;
-    l.classList.add("fly"); released++;
-    setTimeout(() => {
-      l.remove();
-      if (!sky.querySelector(".lantern")) { const p = $("#ph", stage); p.style.display = "flex"; p.textContent = "The sky is lighter now. 🌙"; }
-      if (released >= 1 && !sky.querySelector(".lantern:not(.fly)")) complete(d.day);
-    }, 4000);
+  const end = () => {
+    timers.forEach(clearInterval); A.querySelectorAll(".thought").forEach((x) => x.remove());
+    $("#lagaam", stage).disabled = true;
+    setMeter(0);
+    const ov = document.createElement("div"); ov.className = "overlay";
+    ov.innerHTML = `<div style="font-size:2.6rem">😌</div><p><b>${popped} thoughts popped.</b></p><p>Overthink level: <b>Chill</b>.</p>
+      <p style="font-size:.9rem">${tx("[[Migathavi nenu chusukuntanu.|I'll handle the rest.]]")}</p>`;
+    A.appendChild(ov); complete(d.day);
   };
-  $("#add", stage).onclick = () => { const i = $("#worry", stage); add(i.value); i.value = ""; i.focus(); };
-  $("#worry", stage).onkeydown = (e) => { if (e.key === "Enter") $("#add", stage).click(); };
-  stage.querySelectorAll(".chip").forEach((c) => c.onclick = () => { add(c.textContent); c.remove(); });
-  $("#all", stage).onclick = () => sky.querySelectorAll(".lantern:not(.fly)").forEach((l, i) => setTimeout(() => release(l), i * 350));
+  $("#pgo", stage).onclick = () => {
+    $("#pov", stage).remove(); popped = 0; t = TIME; slow = 1; setMeter(20);
+    $("#pp", stage).textContent = 0; $("#lagaam", stage).disabled = false;
+    spawn();
+    timers.push(setInterval(spawn, 850));
+    timers.push(setInterval(() => { t--; $("#pt", stage).textContent = t; if (t <= 0) end(); }, 1000));
+  };
+  $("#lagaam", stage).onclick = (e) => {
+    e.currentTarget.disabled = true; slow = 2.2;
+    A.querySelectorAll(".thought:not(.popped)").forEach((b) => b.style.animationPlayState = "paused");
+    toast(tx("[[Lagaam naa chetilo. Nemmadiga.|Reins in my hands. Slowly now.]]") + " 🪢");
+    setTimeout(() => { slow = 1; A.querySelectorAll(".thought").forEach((b) => b.style.animationPlayState = "running"); }, 4000);
+  };
+  GAMES._cleanup = () => timers.forEach(clearInterval);
 };
 
 /* Dec 23: plan a Pune Saturday */
@@ -412,6 +437,9 @@ GAMES.reveal = async (stage, d, done) => {
     <div class="reveal-name">${esc(CONFIG.santaName)} ${CONFIG.santaEmoji}</div>
     <div class="center-bubble">${tx("{{" + d.nameQuote + "}}")}</div>
     <div class="day-letter" style="background:#fff;border-radius:16px;padding:18px 18px 6px">${tx(d.reveal)}</div>
+    <div class="badges"><h3>${tx(d.badgesTitle)}</h3>
+      <figure class="badge-photo"><img src="${d.badgesPhoto}" alt="Badges" loading="lazy"></figure>
+      <div class="day-letter">${tx(d.badgesCaption)}</div></div>
     <div class="answers"><div class="mt day-letter">${tx(d.answersIntro)}</div>${answers ? `<div class="mt">${answers}</div>` : `<p class="mt" style="color:var(--muted)">(You left these blank. Bring the answers anyway 😉)</p>`}</div>
     <div class="empty-polaroid"><div class="ph">📸</div><p>${tx(d.emptyPhoto)}</p></div>
     <div class="center-bubble">${tx("{{" + d.emptyQuote + "}}")}</div><p class="center" style="color:var(--muted);font-size:.9rem">${esc(d.emptyPhotoSub)}</p>
